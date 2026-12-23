@@ -1,0 +1,1685 @@
+{
+  "dataset_id": "workbench-test-quality-v1-public-sanitized",
+  "requirements": [
+    {
+      "acceptance_criteria": "AC-01: Creating a work order with valid work_order_id and vin succeeds with status PENDING.\n\nAC-02: Creating a work order with an empty vin is rejected.\n\nAC-03: Transitioning from PENDING to IN_PROGRESS succeeds.\n\nAC-04: Transitioning directly from PENDING to RESOLVED is rejected.\n\nAC-05: Transitioning from IN_PROGRESS to RESOLVED with a valid resolved_at succeeds.\n\nAC-06: Transitioning to RESOLVED without resolved_at is rejected.\n\nAC-07: A resolved_at timestamp earlier than created_at is rejected.\n\nAC-08: Updating a RESOLVED work order back to IN_PROGRESS is rejected.\n\nAC-09: Creating two work orders with the same work_order_id is rejected.\n\nAC-10: An unsupported status value such as CANCELLED is rejected.",
+      "batches": [
+        {
+          "cases": [
+            {
+              "content": {
+                "category": "positive",
+                "covers": [
+                  "create_valid_work_order"
+                ],
+                "expected_result": "Work order is created successfully with status set to PENDING, resolved_at is null",
+                "objective": "Verify creation of a work order with valid identifiers results in status PENDING",
+                "platform_test_case_id": "TC-A0747B57697B4818967477865ADA19BE",
+                "preconditions": [],
+                "priority": "P0",
+                "provider_test_id": "TC-01",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt to create a work order with specified work_order_id and vin"
+                ],
+                "test_data": [
+                  {
+                    "name": "work_order_id",
+                    "value": "WO123456"
+                  },
+                  {
+                    "name": "vin",
+                    "value": "00000000000000001"
+                  }
+                ],
+                "test_id": "TC-01",
+                "title": "Create work order with valid work_order_id and vin",
+                "unsupported_assumptions": []
+              },
+              "source_ai_run_id": "AIR-977AEBBEFF81",
+              "status": "APPROVED",
+              "test_case_version_id": "TCV-2F6C58DED003458790E2CD5FBD68F4A1"
+            },
+            {
+              "content": {
+                "category": "negative",
+                "covers": [
+                  "create_invalid_empty_vin"
+                ],
+                "expected_result": "Creation is rejected with a validation error indicating vin must not be empty",
+                "objective": "Verify that creating a work order with empty vin is rejected",
+                "platform_test_case_id": "TC-3EF9D32211E44768AE120B2F7EB0D6EC",
+                "preconditions": [],
+                "priority": "P0",
+                "provider_test_id": "TC-02",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt to create a work order with empty vin"
+                ],
+                "test_data": [
+                  {
+                    "name": "work_order_id",
+                    "value": "WO123457"
+                  },
+                  {
+                    "name": "vin",
+                    "value": ""
+                  }
+                ],
+                "test_id": "TC-02",
+                "title": "Create work order with empty vin",
+                "unsupported_assumptions": []
+              },
+              "source_ai_run_id": "AIR-977AEBBEFF81",
+              "status": "APPROVED",
+              "test_case_version_id": "TCV-1378A8CAF41D4F9A8A3B9215AFD503CB"
+            },
+            {
+              "content": {
+                "category": "positive",
+                "covers": [
+                  "transition_pending_to_inprogress"
+                ],
+                "expected_result": "Status update succeeds with new status IN_PROGRESS and resolved_at remains null",
+                "objective": "Verify that a work order status can be transitioned from PENDING to IN_PROGRESS",
+                "platform_test_case_id": "TC-2A5BF3BB61E843249CE6486F48FD844D",
+                "preconditions": [
+                  "An existing work order with status PENDING"
+                ],
+                "priority": "P0",
+                "provider_test_id": "TC-03",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Update the status of the work order from PENDING to IN_PROGRESS"
+                ],
+                "test_data": [
+                  {
+                    "name": "work_order_id",
+                    "value": "WO123458"
+                  }
+                ],
+                "test_id": "TC-03",
+                "title": "Transition status from PENDING to IN_PROGRESS",
+                "unsupported_assumptions": []
+              },
+              "source_ai_run_id": "AIR-977AEBBEFF81",
+              "status": "APPROVED",
+              "test_case_version_id": "TCV-E37AC5164FF749CA8080A67985AD6BE3"
+            },
+            {
+              "content": {
+                "category": "negative",
+                "covers": [
+                  "reject_skip_status_transition"
+                ],
+                "expected_result": "Status update is rejected with a validation error for invalid status transition",
+                "objective": "Verify that direct transition from PENDING to RESOLVED is rejected",
+                "platform_test_case_id": "TC-DD6A77E08F5847F0B958E35A200716FB",
+                "preconditions": [
+                  "An existing work order with status PENDING"
+                ],
+                "priority": "P0",
+                "provider_test_id": "TC-04",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt to update status from PENDING directly to RESOLVED"
+                ],
+                "test_data": [
+                  {
+                    "name": "work_order_id",
+                    "value": "WO123459"
+                  }
+                ],
+                "test_id": "TC-04",
+                "title": "Transition directly from PENDING to RESOLVED",
+                "unsupported_assumptions": []
+              },
+              "source_ai_run_id": "AIR-977AEBBEFF81",
+              "status": "APPROVED",
+              "test_case_version_id": "TCV-A1338313FD614596A5E9B86312506DA2"
+            },
+            {
+              "content": {
+                "category": "positive",
+                "covers": [
+                  "transition_inprogress_to_resolved_valid"
+                ],
+                "expected_result": "Status update succeeds, status is RESOLVED, resolved_at is set accordingly",
+                "objective": "Verify that transitioning from IN_PROGRESS to RESOLVED with valid resolved_at timestamp succeeds",
+                "platform_test_case_id": "TC-2269A407D57444FC88D64F9BB0065CAD",
+                "preconditions": [
+                  "An existing work order with status IN_PROGRESS"
+                ],
+                "priority": "P0",
+                "provider_test_id": "TC-05",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Update status to RESOLVED and provide a resolved_at timestamp greater or equal to created_at"
+                ],
+                "test_data": [
+                  {
+                    "name": "work_order_id",
+                    "value": "WO123460"
+                  },
+                  {
+                    "name": "resolved_at",
+                    "value": 1700000000
+                  }
+                ],
+                "test_id": "TC-05",
+                "title": "Transition from IN_PROGRESS to RESOLVED with valid resolved_at",
+                "unsupported_assumptions": []
+              },
+              "source_ai_run_id": "AIR-977AEBBEFF81",
+              "status": "APPROVED",
+              "test_case_version_id": "TCV-C799146362DF4BA8A35660444E42E5F1"
+            },
+            {
+              "content": {
+                "category": "negative",
+                "covers": [
+                  "reject_resolved_without_resolved_at"
+                ],
+                "expected_result": "Status update is rejected with validation error indicating resolved_at is required for RESOLVED status",
+                "objective": "Verify that transitioning to RESOLVED without providing resolved_at is rejected",
+                "platform_test_case_id": "TC-FD607564557E41A69F1E73D3FBAEDD81",
+                "preconditions": [
+                  "An existing work order with status IN_PROGRESS"
+                ],
+                "priority": "P0",
+                "provider_test_id": "TC-06",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt to update status to RESOLVED without resolved_at"
+                ],
+                "test_data": [
+                  {
+                    "name": "work_order_id",
+                    "value": "WO123461"
+                  }
+                ],
+                "test_id": "TC-06",
+                "title": "Transition to RESOLVED without resolved_at",
+                "unsupported_assumptions": []
+              },
+              "source_ai_run_id": "AIR-977AEBBEFF81",
+              "status": "APPROVED",
+              "test_case_version_id": "TCV-E7F8A8F68FF84D598CE905E2877F1421"
+            },
+            {
+              "content": {
+                "category": "negative",
+                "covers": [
+                  "reject_resolved_at_before_created_at"
+                ],
+                "expected_result": "Status update is rejected with a validation error about resolved_at timestamp being earlier than created_at",
+                "objective": "Verify that resolved_at timestamp earlier than created_at is rejected",
+                "platform_test_case_id": "TC-BDAA07E34B424037B128C6475E16C80E",
+                "preconditions": [
+                  "An existing work order with status IN_PROGRESS"
+                ],
+                "priority": "P0",
+                "provider_test_id": "TC-07",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt to update status to RESOLVED with resolved_at earlier than created_at"
+                ],
+                "test_data": [
+                  {
+                    "name": "work_order_id",
+                    "value": "WO123462"
+                  },
+                  {
+                    "name": "created_at",
+                    "value": 1700000100
+                  },
+                  {
+                    "name": "resolved_at",
+                    "value": 1700000000
+                  }
+                ],
+                "test_id": "TC-07",
+                "title": "Set resolved_at earlier than created_at",
+                "unsupported_assumptions": []
+              },
+              "source_ai_run_id": "AIR-977AEBBEFF81",
+              "status": "APPROVED",
+              "test_case_version_id": "TCV-32812F6DD3BD40549394F07E724F87EE"
+            },
+            {
+              "content": {
+                "category": "negative",
+                "covers": [
+                  "reject_update_resolved_status"
+                ],
+                "expected_result": "Status update is rejected with validation error indicating RESOLVED status is immutable",
+                "objective": "Verify that updating a RESOLVED work order's status back to IN_PROGRESS is rejected",
+                "platform_test_case_id": "TC-600F7100319B41D9B6F76FE81DB7502B",
+                "preconditions": [
+                  "An existing work order with status RESOLVED"
+                ],
+                "priority": "P0",
+                "provider_test_id": "TC-08",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt to update status from RESOLVED to IN_PROGRESS"
+                ],
+                "test_data": [
+                  {
+                    "name": "work_order_id",
+                    "value": "WO123463"
+                  }
+                ],
+                "test_id": "TC-08",
+                "title": "Update RESOLVED work order back to IN_PROGRESS",
+                "unsupported_assumptions": []
+              },
+              "source_ai_run_id": "AIR-977AEBBEFF81",
+              "status": "APPROVED",
+              "test_case_version_id": "TCV-3A7028CD081D4C1DA03206F5665EA0E7"
+            },
+            {
+              "content": {
+                "category": "negative",
+                "covers": [
+                  "reject_duplicate_work_order_id"
+                ],
+                "expected_result": "Second creation is rejected with validation error for duplicate work_order_id",
+                "objective": "Verify that creating duplicate work orders with identical work_order_id are rejected",
+                "platform_test_case_id": "TC-5793E3E618894C4BAA8C4A0532D09F01",
+                "preconditions": [],
+                "priority": "P0",
+                "provider_test_id": "TC-09",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Create first work order with work_order_id WO123464",
+                  "Attempt to create a second work order with the same work_order_id WO123464"
+                ],
+                "test_data": [
+                  {
+                    "name": "work_order_id",
+                    "value": "WO123464"
+                  },
+                  {
+                    "name": "vin",
+                    "value": "00000000000000002"
+                  }
+                ],
+                "test_id": "TC-09",
+                "title": "Create two work orders with same work_order_id",
+                "unsupported_assumptions": []
+              },
+              "source_ai_run_id": "AIR-977AEBBEFF81",
+              "status": "APPROVED",
+              "test_case_version_id": "TCV-3A7DC7569D48433B8A23390CC429C5F2"
+            },
+            {
+              "content": {
+                "category": "negative",
+                "covers": [
+                  "reject_unsupported_status_value"
+                ],
+                "expected_result": "Creation or update is rejected due to invalid status value",
+                "objective": "Verify that assigning unsupported status value such as CANCELLED is rejected",
+                "platform_test_case_id": "TC-BC047A9023C54FB796D14CC1E9C9035E",
+                "preconditions": [],
+                "priority": "P0",
+                "provider_test_id": "TC-10",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt to create or update a work order with status set to CANCELLED"
+                ],
+                "test_data": [
+                  {
+                    "name": "work_order_id",
+                    "value": "WO123465"
+                  },
+                  {
+                    "name": "vin",
+                    "value": "00000000000000003"
+                  }
+                ],
+                "test_id": "TC-10",
+                "title": "Assign unsupported status value CANCELLED",
+                "unsupported_assumptions": []
+              },
+              "source_ai_run_id": "AIR-977AEBBEFF81",
+              "status": "APPROVED",
+              "test_case_version_id": "TCV-2601F759C6CD49EC97C326EC41F47065"
+            },
+            {
+              "content": {
+                "category": "boundary",
+                "covers": [
+                  "boundary_resolved_at_equals_created_at"
+                ],
+                "expected_result": "Outcome depends on clarification; either accept and set status RESOLVED or reject; record unsupported assumption regarding this boundary",
+                "objective": "Verify behavior when resolved_at equals created_at timestamp",
+                "platform_test_case_id": "TC-190EDB62CB0340F6B0849524E9416C1E",
+                "preconditions": [
+                  "An existing work order with status IN_PROGRESS"
+                ],
+                "priority": "P1",
+                "provider_test_id": "TC-11",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt to update status to RESOLVED with resolved_at equal to created_at"
+                ],
+                "test_data": [
+                  {
+                    "name": "work_order_id",
+                    "value": "WO123466"
+                  },
+                  {
+                    "name": "created_at",
+                    "value": 1700000000
+                  },
+                  {
+                    "name": "resolved_at",
+                    "value": 1700000000
+                  }
+                ],
+                "test_id": "TC-11",
+                "title": "Boundary test resolved_at equals created_at",
+                "unsupported_assumptions": [
+                  "Is resolved_at equal to created_at considered valid or invalid?"
+                ]
+              },
+              "source_ai_run_id": "AIR-977AEBBEFF81",
+              "status": "APPROVED",
+              "test_case_version_id": "TCV-6FFE8AB6553B4D1B87BB957DC2A0D98B"
+            },
+            {
+              "content": {
+                "category": "boundary",
+                "covers": [
+                  "boundary_minimal_identifiers"
+                ],
+                "expected_result": "Work order is created successfully with status PENDING",
+                "objective": "Verify creation with shortest allowed non-empty identifiers for work_order_id and vin",
+                "platform_test_case_id": "TC-6DB7EAA4B57D41A28E09E62AD598BCFC",
+                "preconditions": [],
+                "priority": "P2",
+                "provider_test_id": "TC-12",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt to create a work order with minimal non-empty work_order_id and vin"
+                ],
+                "test_data": [
+                  {
+                    "name": "work_order_id",
+                    "value": "W"
+                  },
+                  {
+                    "name": "vin",
+                    "value": "V"
+                  }
+                ],
+                "test_id": "TC-12",
+                "title": "Create work order with minimal non-empty work_order_id and vin",
+                "unsupported_assumptions": []
+              },
+              "source_ai_run_id": "AIR-977AEBBEFF81",
+              "status": "APPROVED",
+              "test_case_version_id": "TCV-4C624A98FB7A4594923A09737693CE19"
+            },
+            {
+              "content": {
+                "category": "data_quality",
+                "covers": [
+                  "validate_null_resolved_at_pending_inprogress"
+                ],
+                "expected_result": "resolved_at is null for work orders in PENDING or IN_PROGRESS status",
+                "objective": "Verify that resolved_at is null for PENDING and IN_PROGRESS work orders",
+                "platform_test_case_id": "TC-78E5F8A0A7174CB18C87A6DCC4FC60AD",
+                "preconditions": [
+                  "An existing work order in PENDING or IN_PROGRESS status"
+                ],
+                "priority": "P1",
+                "provider_test_id": "TC-13",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Retrieve work order and check resolved_at field"
+                ],
+                "test_data": [
+                  {
+                    "name": "work_order_id",
+                    "value": "WO123467"
+                  }
+                ],
+                "test_id": "TC-13",
+                "title": "Verify resolved_at null for PENDING and IN_PROGRESS",
+                "unsupported_assumptions": []
+              },
+              "source_ai_run_id": "AIR-977AEBBEFF81",
+              "status": "APPROVED",
+              "test_case_version_id": "TCV-4A8C3D60D8154C57A5D673166C9ABBBD"
+            },
+            {
+              "content": {
+                "category": "data_quality",
+                "covers": [
+                  "validate_nonnull_resolved_at_resolved"
+                ],
+                "expected_result": "resolved_at is not null for RESOLVED work orders",
+                "objective": "Verify that resolved_at is non-null for RESOLVED work orders",
+                "platform_test_case_id": "TC-E1E4A6514B7C4834B2E383115C77286E",
+                "preconditions": [
+                  "An existing work order with status RESOLVED"
+                ],
+                "priority": "P1",
+                "provider_test_id": "TC-14",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Retrieve work order and check resolved_at field"
+                ],
+                "test_data": [
+                  {
+                    "name": "work_order_id",
+                    "value": "WO123468"
+                  }
+                ],
+                "test_id": "TC-14",
+                "title": "Verify non-null resolved_at for RESOLVED",
+                "unsupported_assumptions": []
+              },
+              "source_ai_run_id": "AIR-977AEBBEFF81",
+              "status": "APPROVED",
+              "test_case_version_id": "TCV-9BC19172C3884F57A75D2CE6FD83ADAC"
+            },
+            {
+              "content": {
+                "category": "data_quality",
+                "covers": [
+                  "update_non_status_fields"
+                ],
+                "expected_result": "Unsupported assumption exists as behavior is unspecified; test outcome pending clarification",
+                "objective": "Verify system behavior when updating fields other than status",
+                "platform_test_case_id": "TC-D7432EF3B02E460098BBCA5DE7BC4F14",
+                "preconditions": [
+                  "An existing work order"
+                ],
+                "priority": "P3",
+                "provider_test_id": "TC-15",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt to update vin or created_at of an existing work order"
+                ],
+                "test_data": [
+                  {
+                    "name": "work_order_id",
+                    "value": "WO123469"
+                  },
+                  {
+                    "name": "vin",
+                    "value": "00000000000000004"
+                  }
+                ],
+                "test_id": "TC-15",
+                "title": "Attempt to update non-status fields if allowed",
+                "unsupported_assumptions": [
+                  "Can vin or created_at be updated after work order creation?"
+                ]
+              },
+              "source_ai_run_id": "AIR-977AEBBEFF81",
+              "status": "APPROVED",
+              "test_case_version_id": "TCV-29A627BC5F154E25AE87731C12B40327"
+            },
+            {
+              "content": {
+                "category": "integration",
+                "covers": [
+                  "concurrent_status_updates"
+                ],
+                "expected_result": "Unsupported assumption: behavior under concurrency is unclear; test intended to identify race conditions or data inconsistencies",
+                "objective": "Evaluate system handling of concurrent updates to a single work order's status",
+                "platform_test_case_id": "TC-716F5B26060544E48B888B187E02D1EF",
+                "preconditions": [
+                  "An existing work order"
+                ],
+                "priority": "P2",
+                "provider_test_id": "TC-16",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Simultaneously attempt multiple status updates on the same work order from different sources"
+                ],
+                "test_data": [
+                  {
+                    "name": "work_order_id",
+                    "value": "WO123470"
+                  }
+                ],
+                "test_id": "TC-16",
+                "title": "Test concurrent updates to same work order status",
+                "unsupported_assumptions": [
+                  "How should the system handle concurrent updates to the same work order?"
+                ]
+              },
+              "source_ai_run_id": "AIR-977AEBBEFF81",
+              "status": "APPROVED",
+              "test_case_version_id": "TCV-BC3D09B41C59429BAD9A1F9F211EAE79"
+            }
+          ],
+          "generation_run": {
+            "input_hash": "e35ea6df384b34d7c8417199388fb2c2d123973d769d5097bf09e7692892549c",
+            "model": "gpt-4.1-mini",
+            "output": {
+              "cases": [
+                {
+                  "category": "positive",
+                  "covers": [
+                    "create_valid_work_order"
+                  ],
+                  "expected_result": "Work order is created successfully with status set to PENDING, resolved_at is null",
+                  "objective": "Verify creation of a work order with valid identifiers results in status PENDING",
+                  "preconditions": [],
+                  "priority": "P0",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt to create a work order with specified work_order_id and vin"
+                  ],
+                  "test_data": [
+                    {
+                      "name": "work_order_id",
+                      "value": "WO123456"
+                    },
+                    {
+                      "name": "vin",
+                      "value": "00000000000000001"
+                    }
+                  ],
+                  "test_id": "TC-01",
+                  "title": "Create work order with valid work_order_id and vin",
+                  "unsupported_assumptions": []
+                },
+                {
+                  "category": "negative",
+                  "covers": [
+                    "create_invalid_empty_vin"
+                  ],
+                  "expected_result": "Creation is rejected with a validation error indicating vin must not be empty",
+                  "objective": "Verify that creating a work order with empty vin is rejected",
+                  "preconditions": [],
+                  "priority": "P0",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt to create a work order with empty vin"
+                  ],
+                  "test_data": [
+                    {
+                      "name": "work_order_id",
+                      "value": "WO123457"
+                    },
+                    {
+                      "name": "vin",
+                      "value": ""
+                    }
+                  ],
+                  "test_id": "TC-02",
+                  "title": "Create work order with empty vin",
+                  "unsupported_assumptions": []
+                },
+                {
+                  "category": "positive",
+                  "covers": [
+                    "transition_pending_to_inprogress"
+                  ],
+                  "expected_result": "Status update succeeds with new status IN_PROGRESS and resolved_at remains null",
+                  "objective": "Verify that a work order status can be transitioned from PENDING to IN_PROGRESS",
+                  "preconditions": [
+                    "An existing work order with status PENDING"
+                  ],
+                  "priority": "P0",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Update the status of the work order from PENDING to IN_PROGRESS"
+                  ],
+                  "test_data": [
+                    {
+                      "name": "work_order_id",
+                      "value": "WO123458"
+                    }
+                  ],
+                  "test_id": "TC-03",
+                  "title": "Transition status from PENDING to IN_PROGRESS",
+                  "unsupported_assumptions": []
+                },
+                {
+                  "category": "negative",
+                  "covers": [
+                    "reject_skip_status_transition"
+                  ],
+                  "expected_result": "Status update is rejected with a validation error for invalid status transition",
+                  "objective": "Verify that direct transition from PENDING to RESOLVED is rejected",
+                  "preconditions": [
+                    "An existing work order with status PENDING"
+                  ],
+                  "priority": "P0",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt to update status from PENDING directly to RESOLVED"
+                  ],
+                  "test_data": [
+                    {
+                      "name": "work_order_id",
+                      "value": "WO123459"
+                    }
+                  ],
+                  "test_id": "TC-04",
+                  "title": "Transition directly from PENDING to RESOLVED",
+                  "unsupported_assumptions": []
+                },
+                {
+                  "category": "positive",
+                  "covers": [
+                    "transition_inprogress_to_resolved_valid"
+                  ],
+                  "expected_result": "Status update succeeds, status is RESOLVED, resolved_at is set accordingly",
+                  "objective": "Verify that transitioning from IN_PROGRESS to RESOLVED with valid resolved_at timestamp succeeds",
+                  "preconditions": [
+                    "An existing work order with status IN_PROGRESS"
+                  ],
+                  "priority": "P0",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Update status to RESOLVED and provide a resolved_at timestamp greater or equal to created_at"
+                  ],
+                  "test_data": [
+                    {
+                      "name": "work_order_id",
+                      "value": "WO123460"
+                    },
+                    {
+                      "name": "resolved_at",
+                      "value": 1700000000
+                    }
+                  ],
+                  "test_id": "TC-05",
+                  "title": "Transition from IN_PROGRESS to RESOLVED with valid resolved_at",
+                  "unsupported_assumptions": []
+                },
+                {
+                  "category": "negative",
+                  "covers": [
+                    "reject_resolved_without_resolved_at"
+                  ],
+                  "expected_result": "Status update is rejected with validation error indicating resolved_at is required for RESOLVED status",
+                  "objective": "Verify that transitioning to RESOLVED without providing resolved_at is rejected",
+                  "preconditions": [
+                    "An existing work order with status IN_PROGRESS"
+                  ],
+                  "priority": "P0",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt to update status to RESOLVED without resolved_at"
+                  ],
+                  "test_data": [
+                    {
+                      "name": "work_order_id",
+                      "value": "WO123461"
+                    }
+                  ],
+                  "test_id": "TC-06",
+                  "title": "Transition to RESOLVED without resolved_at",
+                  "unsupported_assumptions": []
+                },
+                {
+                  "category": "negative",
+                  "covers": [
+                    "reject_resolved_at_before_created_at"
+                  ],
+                  "expected_result": "Status update is rejected with a validation error about resolved_at timestamp being earlier than created_at",
+                  "objective": "Verify that resolved_at timestamp earlier than created_at is rejected",
+                  "preconditions": [
+                    "An existing work order with status IN_PROGRESS"
+                  ],
+                  "priority": "P0",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt to update status to RESOLVED with resolved_at earlier than created_at"
+                  ],
+                  "test_data": [
+                    {
+                      "name": "work_order_id",
+                      "value": "WO123462"
+                    },
+                    {
+                      "name": "created_at",
+                      "value": 1700000100
+                    },
+                    {
+                      "name": "resolved_at",
+                      "value": 1700000000
+                    }
+                  ],
+                  "test_id": "TC-07",
+                  "title": "Set resolved_at earlier than created_at",
+                  "unsupported_assumptions": []
+                },
+                {
+                  "category": "negative",
+                  "covers": [
+                    "reject_update_resolved_status"
+                  ],
+                  "expected_result": "Status update is rejected with validation error indicating RESOLVED status is immutable",
+                  "objective": "Verify that updating a RESOLVED work order's status back to IN_PROGRESS is rejected",
+                  "preconditions": [
+                    "An existing work order with status RESOLVED"
+                  ],
+                  "priority": "P0",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt to update status from RESOLVED to IN_PROGRESS"
+                  ],
+                  "test_data": [
+                    {
+                      "name": "work_order_id",
+                      "value": "WO123463"
+                    }
+                  ],
+                  "test_id": "TC-08",
+                  "title": "Update RESOLVED work order back to IN_PROGRESS",
+                  "unsupported_assumptions": []
+                },
+                {
+                  "category": "negative",
+                  "covers": [
+                    "reject_duplicate_work_order_id"
+                  ],
+                  "expected_result": "Second creation is rejected with validation error for duplicate work_order_id",
+                  "objective": "Verify that creating duplicate work orders with identical work_order_id are rejected",
+                  "preconditions": [],
+                  "priority": "P0",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Create first work order with work_order_id WO123464",
+                    "Attempt to create a second work order with the same work_order_id WO123464"
+                  ],
+                  "test_data": [
+                    {
+                      "name": "work_order_id",
+                      "value": "WO123464"
+                    },
+                    {
+                      "name": "vin",
+                      "value": "00000000000000002"
+                    }
+                  ],
+                  "test_id": "TC-09",
+                  "title": "Create two work orders with same work_order_id",
+                  "unsupported_assumptions": []
+                },
+                {
+                  "category": "negative",
+                  "covers": [
+                    "reject_unsupported_status_value"
+                  ],
+                  "expected_result": "Creation or update is rejected due to invalid status value",
+                  "objective": "Verify that assigning unsupported status value such as CANCELLED is rejected",
+                  "preconditions": [],
+                  "priority": "P0",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt to create or update a work order with status set to CANCELLED"
+                  ],
+                  "test_data": [
+                    {
+                      "name": "work_order_id",
+                      "value": "WO123465"
+                    },
+                    {
+                      "name": "vin",
+                      "value": "00000000000000003"
+                    }
+                  ],
+                  "test_id": "TC-10",
+                  "title": "Assign unsupported status value CANCELLED",
+                  "unsupported_assumptions": []
+                },
+                {
+                  "category": "boundary",
+                  "covers": [
+                    "boundary_resolved_at_equals_created_at"
+                  ],
+                  "expected_result": "Outcome depends on clarification; either accept and set status RESOLVED or reject; record unsupported assumption regarding this boundary",
+                  "objective": "Verify behavior when resolved_at equals created_at timestamp",
+                  "preconditions": [
+                    "An existing work order with status IN_PROGRESS"
+                  ],
+                  "priority": "P1",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt to update status to RESOLVED with resolved_at equal to created_at"
+                  ],
+                  "test_data": [
+                    {
+                      "name": "work_order_id",
+                      "value": "WO123466"
+                    },
+                    {
+                      "name": "created_at",
+                      "value": 1700000000
+                    },
+                    {
+                      "name": "resolved_at",
+                      "value": 1700000000
+                    }
+                  ],
+                  "test_id": "TC-11",
+                  "title": "Boundary test resolved_at equals created_at",
+                  "unsupported_assumptions": [
+                    "Is resolved_at equal to created_at considered valid or invalid?"
+                  ]
+                },
+                {
+                  "category": "boundary",
+                  "covers": [
+                    "boundary_minimal_identifiers"
+                  ],
+                  "expected_result": "Work order is created successfully with status PENDING",
+                  "objective": "Verify creation with shortest allowed non-empty identifiers for work_order_id and vin",
+                  "preconditions": [],
+                  "priority": "P2",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt to create a work order with minimal non-empty work_order_id and vin"
+                  ],
+                  "test_data": [
+                    {
+                      "name": "work_order_id",
+                      "value": "W"
+                    },
+                    {
+                      "name": "vin",
+                      "value": "V"
+                    }
+                  ],
+                  "test_id": "TC-12",
+                  "title": "Create work order with minimal non-empty work_order_id and vin",
+                  "unsupported_assumptions": []
+                },
+                {
+                  "category": "data_quality",
+                  "covers": [
+                    "validate_null_resolved_at_pending_inprogress"
+                  ],
+                  "expected_result": "resolved_at is null for work orders in PENDING or IN_PROGRESS status",
+                  "objective": "Verify that resolved_at is null for PENDING and IN_PROGRESS work orders",
+                  "preconditions": [
+                    "An existing work order in PENDING or IN_PROGRESS status"
+                  ],
+                  "priority": "P1",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Retrieve work order and check resolved_at field"
+                  ],
+                  "test_data": [
+                    {
+                      "name": "work_order_id",
+                      "value": "WO123467"
+                    }
+                  ],
+                  "test_id": "TC-13",
+                  "title": "Verify resolved_at null for PENDING and IN_PROGRESS",
+                  "unsupported_assumptions": []
+                },
+                {
+                  "category": "data_quality",
+                  "covers": [
+                    "validate_nonnull_resolved_at_resolved"
+                  ],
+                  "expected_result": "resolved_at is not null for RESOLVED work orders",
+                  "objective": "Verify that resolved_at is non-null for RESOLVED work orders",
+                  "preconditions": [
+                    "An existing work order with status RESOLVED"
+                  ],
+                  "priority": "P1",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Retrieve work order and check resolved_at field"
+                  ],
+                  "test_data": [
+                    {
+                      "name": "work_order_id",
+                      "value": "WO123468"
+                    }
+                  ],
+                  "test_id": "TC-14",
+                  "title": "Verify non-null resolved_at for RESOLVED",
+                  "unsupported_assumptions": []
+                },
+                {
+                  "category": "data_quality",
+                  "covers": [
+                    "update_non_status_fields"
+                  ],
+                  "expected_result": "Unsupported assumption exists as behavior is unspecified; test outcome pending clarification",
+                  "objective": "Verify system behavior when updating fields other than status",
+                  "preconditions": [
+                    "An existing work order"
+                  ],
+                  "priority": "P3",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt to update vin or created_at of an existing work order"
+                  ],
+                  "test_data": [
+                    {
+                      "name": "work_order_id",
+                      "value": "WO123469"
+                    },
+                    {
+                      "name": "vin",
+                      "value": "00000000000000004"
+                    }
+                  ],
+                  "test_id": "TC-15",
+                  "title": "Attempt to update non-status fields if allowed",
+                  "unsupported_assumptions": [
+                    "Can vin or created_at be updated after work order creation?"
+                  ]
+                },
+                {
+                  "category": "integration",
+                  "covers": [
+                    "concurrent_status_updates"
+                  ],
+                  "expected_result": "Unsupported assumption: behavior under concurrency is unclear; test intended to identify race conditions or data inconsistencies",
+                  "objective": "Evaluate system handling of concurrent updates to a single work order's status",
+                  "preconditions": [
+                    "An existing work order"
+                  ],
+                  "priority": "P2",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Simultaneously attempt multiple status updates on the same work order from different sources"
+                  ],
+                  "test_data": [
+                    {
+                      "name": "work_order_id",
+                      "value": "WO123470"
+                    }
+                  ],
+                  "test_id": "TC-16",
+                  "title": "Test concurrent updates to same work order status",
+                  "unsupported_assumptions": [
+                    "How should the system handle concurrent updates to the same work order?"
+                  ]
+                }
+              ],
+              "requirement": "The system manages automotive OTA work orders uniquely identified by a work_order_id and associated with a vin. Work orders have statuses cycling through PENDING, IN_PROGRESS, and RESOLVED. Newly created orders start as PENDING. Only allowed status transitions are PENDING→IN_PROGRESS→RESOLVED. RESOLVED orders require a non-null resolved_at timestamp, which cannot precede created_at; PENDING and IN_PROGRESS orders must have null resolved_at. Once RESOLVED, status is immutable. Duplicate work_order_id values are invalid. Status values outside the defined set are rejected. Validation errors must be raised for missing required fields, invalid transitions, or invalid timestamps. Some fields' mutability and timestamp boundary conditions lack clarification, and concurrent update handling is unspecified."
+            },
+            "output_sha256": "794ea5c03dbe84611e0119d5f3b2dcf4d4122966f4fee856cd9d93136d0829a4",
+            "prompt_hash": "629679cdd62d5b1c46f1459b80f7ba82f10dc98a7afc00407fa6fd2c36748ed1",
+            "prompt_version": "v3",
+            "provider": "openai",
+            "run_id": "AIR-977AEBBEFF81",
+            "schema_valid": true,
+            "status": "SUCCEEDED",
+            "task_type": "test_generation"
+          },
+          "raw_case_count": 16,
+          "review_comment": "This is the first test case that has undergone review and is in the \"Approved\" state.",
+          "review_id": "REV-C9ABE5BEA25F",
+          "review_status": "APPROVED"
+        }
+      ],
+      "content_hash": "cf7ed1a752e5c865c84138630138e68ee3b18c69f9df7581b4c1787dcfa8ed5b",
+      "description": "The system manages automotive OTA (Over-the-Air) work orders.\n\nEach work order contains:\n- work_order_id: unique identifier\n- vin: vehicle identification number\n- status: PENDING, IN_PROGRESS, or RESOLVED\n- created_at: creation timestamp\n- resolved_at: resolution timestamp, nullable\n\nBusiness rules:\n1. Every work order must have a non-empty work_order_id and vin.\n2. A newly created work order must have status PENDING.\n3. Allowed status transitions are PENDING → IN_PROGRESS → RESOLVED.\n4. A RESOLVED work order must have a non-null resolved_at.\n5. PENDING and IN_PROGRESS work orders must have a null resolved_at.\n6. resolved_at must not be earlier than created_at.\n7. Once a work order reaches RESOLVED, its status cannot be changed.\n8. Invalid status transitions or missing required fields must be rejected with an appropriate validation error.",
+      "requirement_version_id": "REQV-4754B1056904",
+      "summary": "OTA Work Order Status and Resolution Time Validation"
+    },
+    {
+      "acceptance_criteria": "Accept the transition with a non-blank reason. Reject it when the reason is missing, empty, or whitespace-only. Leave the current status unchanged when rejected.",
+      "batches": [
+        {
+          "cases": [
+            {
+              "content": {
+                "category": "positive",
+                "covers": [
+                  "transition_with_valid_reason"
+                ],
+                "expected_result": "The transition to Completed status is accepted and the work order status updates accordingly.",
+                "objective": "Verify that the OTA work order transitions to Completed status when a valid non-blank resolution reason is provided.",
+                "platform_test_case_id": "TC-3138C32AE7C44C06AACECF1A79FEAFED",
+                "preconditions": [
+                  "OTA work order exists with a status allowing transition to Completed."
+                ],
+                "priority": "P0",
+                "provider_test_id": "TC_001",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt to transition the OTA work order to Completed with the resolution reason 'Fixed the issue'."
+                ],
+                "test_data": [
+                  {
+                    "name": "resolution_reason",
+                    "value": "Fixed the issue"
+                  }
+                ],
+                "test_id": "TC_001",
+                "title": "Positive: Transition to Completed with valid non-blank resolution reason",
+                "unsupported_assumptions": []
+              },
+              "source_ai_run_id": "AIR-3DD81D981930",
+              "status": "REJECTED",
+              "test_case_version_id": "TCV-6AACC42B7A6D47E29DCB53EC54F6D294"
+            },
+            {
+              "content": {
+                "category": "negative",
+                "covers": [
+                  "reject_empty_reason"
+                ],
+                "expected_result": "The transition is rejected, the current status remains unchanged, and an error condition is flagged.",
+                "objective": "Verify that the transition to Completed is rejected when the resolution reason is an empty string.",
+                "platform_test_case_id": "TC-0990D4BA320A4C74A5D093D078ACE690",
+                "preconditions": [
+                  "OTA work order exists with a status allowing transition to Completed."
+                ],
+                "priority": "P0",
+                "provider_test_id": "TC_002",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt to transition the OTA work order to Completed with an empty string as resolution reason."
+                ],
+                "test_data": [
+                  {
+                    "name": "resolution_reason",
+                    "value": ""
+                  }
+                ],
+                "test_id": "TC_002",
+                "title": "Negative: Transition rejected with empty string resolution reason",
+                "unsupported_assumptions": []
+              },
+              "source_ai_run_id": "AIR-3DD81D981930",
+              "status": "REJECTED",
+              "test_case_version_id": "TCV-93326025EB5447D2B64975AD67EB035E"
+            },
+            {
+              "content": {
+                "category": "negative",
+                "covers": [
+                  "reject_whitespace_reason"
+                ],
+                "expected_result": "Both transitions are rejected, the current status remains unchanged, and an error condition is signaled.",
+                "objective": "Verify that the transition to Completed is rejected when the resolution reason contains only whitespace characters such as spaces or tabs.",
+                "platform_test_case_id": "TC-61D463B66804474E93839E0915591A46",
+                "preconditions": [
+                  "OTA work order exists with a status allowing transition to Completed."
+                ],
+                "priority": "P0",
+                "provider_test_id": "TC_003",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt transition to Completed using resolution reasons consisting only of spaces.",
+                  "Attempt transition to Completed using resolution reasons consisting only of tabs."
+                ],
+                "test_data": [
+                  {
+                    "name": "resolution_reason",
+                    "value": "    "
+                  },
+                  {
+                    "name": "resolution_reason",
+                    "value": "\t"
+                  }
+                ],
+                "test_id": "TC_003",
+                "title": "Negative: Transition rejected with whitespace-only resolution reason",
+                "unsupported_assumptions": [
+                  "Unclear if all Unicode whitespace characters are treated as blank."
+                ]
+              },
+              "source_ai_run_id": "AIR-3DD81D981930",
+              "status": "REJECTED",
+              "test_case_version_id": "TCV-2D413341FAC146CCB95CA8F6D3CFEB8E"
+            },
+            {
+              "content": {
+                "category": "negative",
+                "covers": [
+                  "reject_missing_reason"
+                ],
+                "expected_result": "The transition is rejected, the work order status remains unchanged, and rejection is communicated.",
+                "objective": "Verify that the transition to Completed is rejected if the resolution reason is not provided (null).",
+                "platform_test_case_id": "TC-985D1E89E4D749CA9DA87FE386B4C3C1",
+                "preconditions": [
+                  "OTA work order exists with a status allowing transition to Completed."
+                ],
+                "priority": "P0",
+                "provider_test_id": "TC_004",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt to transition the OTA work order to Completed without providing a resolution reason."
+                ],
+                "test_data": [
+                  {
+                    "name": "resolution_reason",
+                    "value": null
+                  }
+                ],
+                "test_id": "TC_004",
+                "title": "Negative: Transition rejected when resolution reason is missing (null)",
+                "unsupported_assumptions": [
+                  "Unclear how null input is handled internally and reported to user/system."
+                ]
+              },
+              "source_ai_run_id": "AIR-3DD81D981930",
+              "status": "REJECTED",
+              "test_case_version_id": "TCV-AB12C999E1C94B16B1EA2839F70ADA7D"
+            },
+            {
+              "content": {
+                "category": "boundary",
+                "covers": [
+                  "single_char_valid_reason"
+                ],
+                "expected_result": "The transition is accepted and the work order status updates to Completed.",
+                "objective": "Verify transition success when the resolution reason consists of exactly one non-whitespace character.",
+                "platform_test_case_id": "TC-22CD311EA3F5499FA286AB5123A886BD",
+                "preconditions": [
+                  "OTA work order exists with a status allowing transition to Completed."
+                ],
+                "priority": "P1",
+                "provider_test_id": "TC_005",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt transition to Completed with a resolution reason of a single character 'X'."
+                ],
+                "test_data": [
+                  {
+                    "name": "resolution_reason",
+                    "value": "X"
+                  }
+                ],
+                "test_id": "TC_005",
+                "title": "Boundary: Transition with single-character non-whitespace resolution reason",
+                "unsupported_assumptions": []
+              },
+              "source_ai_run_id": "AIR-3DD81D981930",
+              "status": "REJECTED",
+              "test_case_version_id": "TCV-8731C2FBD69147E8B6446B8070448456"
+            },
+            {
+              "content": {
+                "category": "boundary",
+                "covers": [
+                  "single_whitespace_char_rejection"
+                ],
+                "expected_result": "The transition is rejected, and the current status remains unchanged.",
+                "objective": "Verify that a resolution reason consisting of a single whitespace character causes the transition to be rejected.",
+                "platform_test_case_id": "TC-81228D7FFC0A4FD2BDC18634FA16E184",
+                "preconditions": [
+                  "OTA work order exists with a status allowing transition to Completed."
+                ],
+                "priority": "P1",
+                "provider_test_id": "TC_006",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt transition to Completed with a resolution reason that is a single space character."
+                ],
+                "test_data": [
+                  {
+                    "name": "resolution_reason",
+                    "value": " "
+                  }
+                ],
+                "test_id": "TC_006",
+                "title": "Boundary: Transition rejected with single whitespace character as resolution reason",
+                "unsupported_assumptions": [
+                  "Need clarification on handling other whitespace characters like newlines or tabs in similar scenarios."
+                ]
+              },
+              "source_ai_run_id": "AIR-3DD81D981930",
+              "status": "REJECTED",
+              "test_case_version_id": "TCV-2AB6E8457A29488EB899BA94D4642F32"
+            },
+            {
+              "content": {
+                "category": "data_quality",
+                "covers": [
+                  "long_reason_handling"
+                ],
+                "expected_result": "Either the transition is accepted or rejected based on system constraints; test identifies behavior and possible truncation or validation errors.",
+                "objective": "Verify system behavior when the resolution reason is very long but non-blank.",
+                "platform_test_case_id": "TC-2F9CDD9A989F420B91C93F9E597796E2",
+                "preconditions": [
+                  "OTA work order exists with a status allowing transition to Completed."
+                ],
+                "priority": "P2",
+                "provider_test_id": "TC_007",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt transition to Completed with a very long, valid, non-blank resolution reason."
+                ],
+                "test_data": [
+                  {
+                    "name": "resolution_reason",
+                    "value": "Reason text repeated to create a very long string exceeding typical lengths"
+                  }
+                ],
+                "test_id": "TC_007",
+                "title": "Data Quality: Transition with very long non-blank resolution reason",
+                "unsupported_assumptions": [
+                  "No specification on maximum allowed length or handling of excessively long inputs."
+                ]
+              },
+              "source_ai_run_id": "AIR-3DD81D981930",
+              "status": "REJECTED",
+              "test_case_version_id": "TCV-75B090A19B2C4C8F91860FC6B8046C36"
+            },
+            {
+              "content": {
+                "category": "data_quality",
+                "covers": [
+                  "special_characters_in_reason"
+                ],
+                "expected_result": "Test observes whether the transition is accepted or rejected and notes any validation behavior.",
+                "objective": "Verify system handling of resolution reasons containing newlines, tabs, and control characters.",
+                "platform_test_case_id": "TC-50BF47F16E7B4F4EB13785C497864D7B",
+                "preconditions": [
+                  "OTA work order exists with a status allowing transition to Completed."
+                ],
+                "priority": "P2",
+                "provider_test_id": "TC_008",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt transition to Completed with resolution reason including newline, tab, and bell character."
+                ],
+                "test_data": [
+                  {
+                    "name": "resolution_reason",
+                    "value": "Fix applied\nSee logs\t\u0007"
+                  }
+                ],
+                "test_id": "TC_008",
+                "title": "Data Quality: Transition with resolution reason containing special and control characters",
+                "unsupported_assumptions": [
+                  "Unclear which non-printable or special characters cause rejection; clarification needed."
+                ]
+              },
+              "source_ai_run_id": "AIR-3DD81D981930",
+              "status": "REJECTED",
+              "test_case_version_id": "TCV-9B608AEEC65248E1A0BD4E16F2F21B85"
+            },
+            {
+              "content": {
+                "category": "integration",
+                "covers": [
+                  "multi_status_transition"
+                ],
+                "expected_result": "Transitions with valid reasons succeed if initial status allows; transitions with invalid reasons are rejected without status change.",
+                "objective": "Verify transitions to Completed from different initial work order statuses are handled correctly, including enforcement of resolution reason constraints.",
+                "platform_test_case_id": "TC-A2A58ED03ADD47ECA929ECF029E91EB0",
+                "preconditions": [
+                  "OTA work orders exist in various statuses valid for transition or invalid for it."
+                ],
+                "priority": "P1",
+                "provider_test_id": "TC_009",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt transition from each applicable initial status to Completed with a valid resolution reason.",
+                  "Attempt transition from each applicable initial status to Completed with invalid reasons such as empty or whitespace-only."
+                ],
+                "test_data": [
+                  {
+                    "name": "initial_status",
+                    "value": "In Progress"
+                  },
+                  {
+                    "name": "resolution_reason",
+                    "value": "Issue resolved"
+                  }
+                ],
+                "test_id": "TC_009",
+                "title": "Integration: Transition from various initial statuses to Completed with valid and invalid reasons",
+                "unsupported_assumptions": [
+                  "Initial statuses permitting transition are unspecified; need clarification."
+                ]
+              },
+              "source_ai_run_id": "AIR-3DD81D981930",
+              "status": "REJECTED",
+              "test_case_version_id": "TCV-81F1AE8875A7473B9833DA0FE8743DC6"
+            },
+            {
+              "content": {
+                "category": "negative",
+                "covers": [
+                  "status_unchanged_on_rejection"
+                ],
+                "expected_result": "The work order status remains unchanged after the rejection of the transition.",
+                "objective": "Confirm that when transition to Completed is rejected due to invalid resolution reason, the work order status is not altered.",
+                "platform_test_case_id": "TC-9B00590257B34D9FA548E40CCA73C9DA",
+                "preconditions": [
+                  "OTA work order exists with a known initial status eligible for Completed transition."
+                ],
+                "priority": "P0",
+                "provider_test_id": "TC_010",
+                "review_status": "REVIEW_REQUIRED",
+                "steps": [
+                  "Attempt to transition to Completed with whitespace-only resolution reason.",
+                  "Verify that the work order status remains as before."
+                ],
+                "test_data": [
+                  {
+                    "name": "resolution_reason",
+                    "value": " "
+                  }
+                ],
+                "test_id": "TC_010",
+                "title": "Negative: Verify that status remains unchanged after rejected transition attempt",
+                "unsupported_assumptions": []
+              },
+              "source_ai_run_id": "AIR-3DD81D981930",
+              "status": "REJECTED",
+              "test_case_version_id": "TCV-4FAC35F200984EA5A562DE095562EE5C"
+            }
+          ],
+          "generation_run": {
+            "input_hash": "a592b2a2f6f8313debdcd0840c4e3e3754c7a42608984c7751794716c104703b",
+            "model": "gpt-4.1-mini",
+            "output": {
+              "cases": [
+                {
+                  "category": "positive",
+                  "covers": [
+                    "transition_with_valid_reason"
+                  ],
+                  "expected_result": "The transition to Completed status is accepted and the work order status updates accordingly.",
+                  "objective": "Verify that the OTA work order transitions to Completed status when a valid non-blank resolution reason is provided.",
+                  "preconditions": [
+                    "OTA work order exists with a status allowing transition to Completed."
+                  ],
+                  "priority": "P0",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt to transition the OTA work order to Completed with the resolution reason 'Fixed the issue'."
+                  ],
+                  "test_data": [
+                    {
+                      "name": "resolution_reason",
+                      "value": "Fixed the issue"
+                    }
+                  ],
+                  "test_id": "TC_001",
+                  "title": "Positive: Transition to Completed with valid non-blank resolution reason",
+                  "unsupported_assumptions": []
+                },
+                {
+                  "category": "negative",
+                  "covers": [
+                    "reject_empty_reason"
+                  ],
+                  "expected_result": "The transition is rejected, the current status remains unchanged, and an error condition is flagged.",
+                  "objective": "Verify that the transition to Completed is rejected when the resolution reason is an empty string.",
+                  "preconditions": [
+                    "OTA work order exists with a status allowing transition to Completed."
+                  ],
+                  "priority": "P0",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt to transition the OTA work order to Completed with an empty string as resolution reason."
+                  ],
+                  "test_data": [
+                    {
+                      "name": "resolution_reason",
+                      "value": ""
+                    }
+                  ],
+                  "test_id": "TC_002",
+                  "title": "Negative: Transition rejected with empty string resolution reason",
+                  "unsupported_assumptions": []
+                },
+                {
+                  "category": "negative",
+                  "covers": [
+                    "reject_whitespace_reason"
+                  ],
+                  "expected_result": "Both transitions are rejected, the current status remains unchanged, and an error condition is signaled.",
+                  "objective": "Verify that the transition to Completed is rejected when the resolution reason contains only whitespace characters such as spaces or tabs.",
+                  "preconditions": [
+                    "OTA work order exists with a status allowing transition to Completed."
+                  ],
+                  "priority": "P0",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt transition to Completed using resolution reasons consisting only of spaces.",
+                    "Attempt transition to Completed using resolution reasons consisting only of tabs."
+                  ],
+                  "test_data": [
+                    {
+                      "name": "resolution_reason",
+                      "value": "    "
+                    },
+                    {
+                      "name": "resolution_reason",
+                      "value": "\t"
+                    }
+                  ],
+                  "test_id": "TC_003",
+                  "title": "Negative: Transition rejected with whitespace-only resolution reason",
+                  "unsupported_assumptions": [
+                    "Unclear if all Unicode whitespace characters are treated as blank."
+                  ]
+                },
+                {
+                  "category": "negative",
+                  "covers": [
+                    "reject_missing_reason"
+                  ],
+                  "expected_result": "The transition is rejected, the work order status remains unchanged, and rejection is communicated.",
+                  "objective": "Verify that the transition to Completed is rejected if the resolution reason is not provided (null).",
+                  "preconditions": [
+                    "OTA work order exists with a status allowing transition to Completed."
+                  ],
+                  "priority": "P0",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt to transition the OTA work order to Completed without providing a resolution reason."
+                  ],
+                  "test_data": [
+                    {
+                      "name": "resolution_reason",
+                      "value": null
+                    }
+                  ],
+                  "test_id": "TC_004",
+                  "title": "Negative: Transition rejected when resolution reason is missing (null)",
+                  "unsupported_assumptions": [
+                    "Unclear how null input is handled internally and reported to user/system."
+                  ]
+                },
+                {
+                  "category": "boundary",
+                  "covers": [
+                    "single_char_valid_reason"
+                  ],
+                  "expected_result": "The transition is accepted and the work order status updates to Completed.",
+                  "objective": "Verify transition success when the resolution reason consists of exactly one non-whitespace character.",
+                  "preconditions": [
+                    "OTA work order exists with a status allowing transition to Completed."
+                  ],
+                  "priority": "P1",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt transition to Completed with a resolution reason of a single character 'X'."
+                  ],
+                  "test_data": [
+                    {
+                      "name": "resolution_reason",
+                      "value": "X"
+                    }
+                  ],
+                  "test_id": "TC_005",
+                  "title": "Boundary: Transition with single-character non-whitespace resolution reason",
+                  "unsupported_assumptions": []
+                },
+                {
+                  "category": "boundary",
+                  "covers": [
+                    "single_whitespace_char_rejection"
+                  ],
+                  "expected_result": "The transition is rejected, and the current status remains unchanged.",
+                  "objective": "Verify that a resolution reason consisting of a single whitespace character causes the transition to be rejected.",
+                  "preconditions": [
+                    "OTA work order exists with a status allowing transition to Completed."
+                  ],
+                  "priority": "P1",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt transition to Completed with a resolution reason that is a single space character."
+                  ],
+                  "test_data": [
+                    {
+                      "name": "resolution_reason",
+                      "value": " "
+                    }
+                  ],
+                  "test_id": "TC_006",
+                  "title": "Boundary: Transition rejected with single whitespace character as resolution reason",
+                  "unsupported_assumptions": [
+                    "Need clarification on handling other whitespace characters like newlines or tabs in similar scenarios."
+                  ]
+                },
+                {
+                  "category": "data_quality",
+                  "covers": [
+                    "long_reason_handling"
+                  ],
+                  "expected_result": "Either the transition is accepted or rejected based on system constraints; test identifies behavior and possible truncation or validation errors.",
+                  "objective": "Verify system behavior when the resolution reason is very long but non-blank.",
+                  "preconditions": [
+                    "OTA work order exists with a status allowing transition to Completed."
+                  ],
+                  "priority": "P2",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt transition to Completed with a very long, valid, non-blank resolution reason."
+                  ],
+                  "test_data": [
+                    {
+                      "name": "resolution_reason",
+                      "value": "Reason text repeated to create a very long string exceeding typical lengths"
+                    }
+                  ],
+                  "test_id": "TC_007",
+                  "title": "Data Quality: Transition with very long non-blank resolution reason",
+                  "unsupported_assumptions": [
+                    "No specification on maximum allowed length or handling of excessively long inputs."
+                  ]
+                },
+                {
+                  "category": "data_quality",
+                  "covers": [
+                    "special_characters_in_reason"
+                  ],
+                  "expected_result": "Test observes whether the transition is accepted or rejected and notes any validation behavior.",
+                  "objective": "Verify system handling of resolution reasons containing newlines, tabs, and control characters.",
+                  "preconditions": [
+                    "OTA work order exists with a status allowing transition to Completed."
+                  ],
+                  "priority": "P2",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt transition to Completed with resolution reason including newline, tab, and bell character."
+                  ],
+                  "test_data": [
+                    {
+                      "name": "resolution_reason",
+                      "value": "Fix applied\nSee logs\t\u0007"
+                    }
+                  ],
+                  "test_id": "TC_008",
+                  "title": "Data Quality: Transition with resolution reason containing special and control characters",
+                  "unsupported_assumptions": [
+                    "Unclear which non-printable or special characters cause rejection; clarification needed."
+                  ]
+                },
+                {
+                  "category": "integration",
+                  "covers": [
+                    "multi_status_transition"
+                  ],
+                  "expected_result": "Transitions with valid reasons succeed if initial status allows; transitions with invalid reasons are rejected without status change.",
+                  "objective": "Verify transitions to Completed from different initial work order statuses are handled correctly, including enforcement of resolution reason constraints.",
+                  "preconditions": [
+                    "OTA work orders exist in various statuses valid for transition or invalid for it."
+                  ],
+                  "priority": "P1",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt transition from each applicable initial status to Completed with a valid resolution reason.",
+                    "Attempt transition from each applicable initial status to Completed with invalid reasons such as empty or whitespace-only."
+                  ],
+                  "test_data": [
+                    {
+                      "name": "initial_status",
+                      "value": "In Progress"
+                    },
+                    {
+                      "name": "resolution_reason",
+                      "value": "Issue resolved"
+                    }
+                  ],
+                  "test_id": "TC_009",
+                  "title": "Integration: Transition from various initial statuses to Completed with valid and invalid reasons",
+                  "unsupported_assumptions": [
+                    "Initial statuses permitting transition are unspecified; need clarification."
+                  ]
+                },
+                {
+                  "category": "negative",
+                  "covers": [
+                    "status_unchanged_on_rejection"
+                  ],
+                  "expected_result": "The work order status remains unchanged after the rejection of the transition.",
+                  "objective": "Confirm that when transition to Completed is rejected due to invalid resolution reason, the work order status is not altered.",
+                  "preconditions": [
+                    "OTA work order exists with a known initial status eligible for Completed transition."
+                  ],
+                  "priority": "P0",
+                  "review_status": "REVIEW_REQUIRED",
+                  "steps": [
+                    "Attempt to transition to Completed with whitespace-only resolution reason.",
+                    "Verify that the work order status remains as before."
+                  ],
+                  "test_data": [
+                    {
+                      "name": "resolution_reason",
+                      "value": " "
+                    }
+                  ],
+                  "test_id": "TC_010",
+                  "title": "Negative: Verify that status remains unchanged after rejected transition attempt",
+                  "unsupported_assumptions": []
+                }
+              ],
+              "requirement": "An OTA work order transitions to Completed status only when a non-blank resolution reason is provided. Transition attempts with missing, empty, or whitespace-only reasons are rejected, leaving the current status unchanged. The precise definition of 'blank' includes at least missing, empty, and whitespace-only strings. Additional clarifications are needed on handling of special characters, non-printable or unusual whitespace characters, maximum length constraints, initial statuses from which transition is possible, and error handling upon rejection."
+            },
+            "output_sha256": "122ab83d4e273ffca84bf7254c614bc2dcb0bf8ad7620bc9cff6de67f1cd2c76",
+            "prompt_hash": "629679cdd62d5b1c46f1459b80f7ba82f10dc98a7afc00407fa6fd2c36748ed1",
+            "prompt_version": "v3",
+            "provider": "openai",
+            "run_id": "AIR-3DD81D981930",
+            "schema_valid": true,
+            "status": "SUCCEEDED",
+            "task_type": "test_generation"
+          },
+          "raw_case_count": 10,
+          "review_comment": "Rjected this requirement.",
+          "review_id": "REV-96F9237E4381",
+          "review_status": "REJECTED"
+        }
+      ],
+      "content_hash": "80af03c6985408bb93858b2b7e9dc42d7fb853e66c163f91ec584afa5ea2f9bd",
+      "description": "An OTA work order may transition to Completed only if a resolution reason is provided.",
+      "requirement_version_id": "REQV-982693695AD8",
+      "summary": "Validate resolution reason on completed OTA work orders"
+    }
+  ],
+  "snapshot_sha256": "7de3a7719346b8c64cb89129a64d2fca2d805d80852dcaa6de9577cca6ae4b3f",
+  "version": "workbench-test-quality-v1"
+}

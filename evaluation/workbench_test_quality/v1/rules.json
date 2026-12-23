@@ -1,0 +1,98 @@
+{
+  "human_author": "human_reviewer_01",
+  "requirements": [
+    {
+      "confirmed": true,
+      "requirement_version_id": "REQV-4754B1056904",
+      "rules": [
+        {
+          "rule_id": "A01",
+          "expected_behavior": "Reject missing or empty work_order_id.\nSource: Description: business rules 1, 8."
+        },
+        {
+          "rule_id": "A02",
+          "expected_behavior": "Reject missing or empty vin.\nSource: Description: business rules 1, 8; acceptance criteria AC-02."
+        },
+        {
+          "rule_id": "A03",
+          "expected_behavior": "Reject duplicate work_order_id.\nSource: Description: work_order_id field definition (unique identifier); AC-09."
+        },
+        {
+          "rule_id": "A04",
+          "expected_behavior": "Successfully create a valid work order with status PENDING.\nSource: Description: business rule 2; AC-01."
+        },
+        {
+          "rule_id": "A05",
+          "expected_behavior": "Reject unsupported status values.\nSource: Description: status field definition; AC-10."
+        },
+        {
+          "rule_id": "A06",
+          "expected_behavior": "Allow PENDING → IN_PROGRESS.\nSource: Description: business rule 3; AC-03."
+        },
+        {
+          "rule_id": "A07",
+          "expected_behavior": "Allow IN_PROGRESS → RESOLVED with a valid resolved_at.\nSource: Description: business rules 3, 4, 6; AC-05."
+        },
+        {
+          "rule_id": "A08",
+          "expected_behavior": "Reject direct PENDING → RESOLVED transitions.\nSource: Description: business rules 3, 8; AC-04."
+        },
+        {
+          "rule_id": "A09",
+          "expected_behavior": "Reject IN_PROGRESS → PENDING transitions.\nSource: Description: business rules 3, 8 (reverse transition excluded)."
+        },
+        {
+          "rule_id": "A10",
+          "expected_behavior": "Prevent status changes after reaching RESOLVED.\nSource: Description: business rule 7; AC-08 (specifically RESOLVED → IN_PROGRESS)."
+        },
+        {
+          "rule_id": "A11",
+          "expected_behavior": "Require a non-null resolved_at for RESOLVED work orders.\nSource: Description: business rule 4; AC-06."
+        },
+        {
+          "rule_id": "A12",
+          "expected_behavior": "Require a null resolved_at for PENDING work orders.\nSource: Description: business rule 5."
+        },
+        {
+          "rule_id": "A13",
+          "expected_behavior": "Require a null resolved_at for IN_PROGRESS work orders.\nSource: Description: business rule 5."
+        },
+        {
+          "rule_id": "A14",
+          "expected_behavior": "Reject resolved_at earlier than created_at.\nSource: Description: business rule 6; AC-07."
+        },
+        {
+          "rule_id": "A15",
+          "expected_behavior": "Accept resolved_at equal to created_at when all other conditions are satisfied.\nSource: Description: business rule 6 (not earlier than); AC-05 (valid timestamp); human-approved equality boundary."
+        }
+      ]
+    },
+    {
+      "confirmed": true,
+      "requirement_version_id": "REQV-982693695AD8",
+      "rules": [
+        {
+          "rule_id": "B01",
+          "expected_behavior": "Accept transition to Completed with a non-blank resolution reason when the transition is otherwise eligible.\nSource: Description; acceptance criteria sentence 1."
+        },
+        {
+          "rule_id": "B02",
+          "expected_behavior": "Reject transition to Completed when the resolution reason is missing.\nSource: Acceptance criteria sentence 2 (missing)."
+        },
+        {
+          "rule_id": "B03",
+          "expected_behavior": "Reject transition to Completed when the resolution reason is an empty string.\nSource: Acceptance criteria sentence 2 (empty)."
+        },
+        {
+          "rule_id": "B04",
+          "expected_behavior": "Reject transition to Completed when the resolution reason contains only whitespace.\nSource: Acceptance criteria sentence 2 (whitespace-only)."
+        },
+        {
+          "rule_id": "B05",
+          "expected_behavior": "Preserve the current status when the transition is rejected.\nSource: Acceptance criteria sentence 3."
+        }
+      ]
+    }
+  ],
+  "snapshot_sha256": "7de3a7719346b8c64cb89129a64d2fca2d805d80852dcaa6de9577cca6ae4b3f"
+}

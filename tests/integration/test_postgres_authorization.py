@@ -17,7 +17,8 @@ from sqlalchemy.orm import Session
 from automotive_quality.api.auth import AuthenticatedPrincipal
 from automotive_quality.api.dependencies import database_session
 from automotive_quality.api.main import app
-from automotive_quality.api.v1 import _bind_reviewer
+from automotive_quality.api.v1 import ReviewDecisionRequest, _bind_reviewer, decide_local_review
+from automotive_quality.application.ai_testing_workflow import apply_review_decision
 from automotive_quality.infrastructure.database import models
 
 
@@ -136,7 +137,8 @@ def test_postgres_authorization_and_actor_audit_are_durable() -> None:
 
 
 @pytest.mark.postgres
-def test_postgres_concurrent_reviewer_assignment_cannot_be_taken_over() -> None:
+@pytest.mark.parametrize("competing_decision", [False, True], ids=["assignment", "decision"])
+def test_postgres_concurrent_reviewer_assignment_cannot_be_taken_over(competing_decision: bool) -> None:
     engine = _engine()
     suffix = uuid4().hex[:12]
     requirement_id = f"REQV-RACE-{suffix}"
@@ -201,24 +203,34 @@ def test_postgres_concurrent_reviewer_assignment_cannot_be_taken_over() -> None:
         with Session(engine) as session:
             second_started.set()
             try:
-                _bind_reviewer(session, review_id, second)
-                session.commit()
+                if competing_decision:
+                    decide_local_review(review_id, ReviewDecisionRequest(status="REJECTED"), first, session)
+                else:
+                    _bind_reviewer(session, review_id, second)
+                    session.commit()
                 return 200
             except HTTPException as exc:
                 session.rollback()
                 return exc.status_code
 
     with Session(engine) as first_session:
-        _bind_reviewer(first_session, review_id, first)
+        review = _bind_reviewer(first_session, review_id, first)
+        if competing_decision:
+            apply_review_decision(first_session, review, "APPROVED")
+            first_session.flush()
         with ThreadPoolExecutor(max_workers=1) as pool:
             future = pool.submit(competing_assignment)
             assert second_started.wait(timeout=2)
             with pytest.raises(FutureTimeoutError):
                 future.result(timeout=0.25)
             first_session.commit()
-            assert future.result(timeout=2) == 403
+            assert future.result(timeout=2) == (409 if competing_decision else 403)
 
     with Session(engine) as verify:
         review = verify.get(models.ReviewRequest, review_id)
         assert review is not None and review.reviewer == "reviewer-one"
+        if competing_decision:
+            assert review.status == "APPROVED"
+            assert verify.get(models.TestCaseVersion, version_id).status == "APPROVED"
+            assert verify.get(models.TestCase, case_id).review_status == "APPROVED"
     engine.dispose()

@@ -268,6 +268,16 @@ def test_streamlit_client_sends_server_side_bearer_and_redacts_401(monkeypatch: 
     assert api_client.request_api("http://api", VALID_TOKEN, "/api/v1/example") == {"status": "ok"}
     assert captured["authorization"] == f"Bearer {VALID_TOKEN}"
 
+    def keyed_urlopen(request, timeout):
+        assert request.get_header("Idempotency-key") == "workbench-operation-key"
+        assert timeout == 120
+        return Response()
+
+    monkeypatch.setattr(api_client, "urlopen", keyed_urlopen)
+    assert api_client.request_api(
+        "http://api", VALID_TOKEN, "/api/v1/example", "POST", idempotency_key="workbench-operation-key"
+    ) == {"status": "ok"}
+
     def unauthorized(request, timeout):
         del request, timeout
         raise HTTPError("http://api", 401, f"rejected {VALID_TOKEN}", {}, io.BytesIO())

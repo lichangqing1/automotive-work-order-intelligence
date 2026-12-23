@@ -4,10 +4,12 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from functools import lru_cache
 from typing import Annotated, Any
+from unicodedata import category
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, ValidationInfo, field_validator
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from automotive_quality.application.ai_operations import (
@@ -21,6 +23,8 @@ from automotive_quality.application.ai_testing_workflow import (
     AITestingWorkflow,
     ExternalSyncUnavailable,
     WorkflowConflict,
+    apply_review_decision,
+    create_local_requirement,
 )
 from automotive_quality.application.runtime import database_kpis
 from automotive_quality.baselines.deterministic_ai import assist_resolution, build_rca, generate_rule
@@ -55,7 +59,7 @@ from automotive_quality.shared.config import get_settings
 from automotive_quality.shared.security_logging import log_security_event
 
 from .auth import AuthenticatedPrincipal, authenticated_principal
-from .authorization import Permission
+from .authorization import ROLE_PERMISSIONS, Permission
 from .dependencies import database_session, retrieval_service
 from .rate_limits import OperationCategory, enforce_rate_limit, ensure_ai_concurrency_protected
 
@@ -81,6 +85,10 @@ RequirementAIController = Annotated[
 JiraRequirementOperator = Annotated[
     AuthenticatedPrincipal,
     Depends(enforce_rate_limit(Permission.OPERATE_REQUIREMENTS, OperationCategory.JIRA)),
+]
+RequirementWriter = Annotated[
+    AuthenticatedPrincipal,
+    Depends(enforce_rate_limit(Permission.OPERATE_REQUIREMENTS, OperationCategory.MUTATION)),
 ]
 TestSubmitter = Annotated[
     AuthenticatedPrincipal,
@@ -116,6 +124,31 @@ class RCARequest(BaseModel):
 
 class RetrievalRequest(WorkOrderInput):
     dataset_version: str = Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
+
+
+class LocalRequirementRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    summary: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=256)]
+    description: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=12_000)]
+    acceptance_criteria: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=12_000)
+    ] | None = None
+
+    @field_validator("summary", "description", "acceptance_criteria")
+    @classmethod
+    def validate_text(cls, value: str | None, info: ValidationInfo) -> str | None:
+        allowed_controls = "" if info.field_name == "summary" else "\t\n\r"
+        if value is not None and any(category(char) in {"Cc", "Cs"} and char not in allowed_controls for char in value):
+            raise ValueError("Requirement text contains unsupported control characters")
+        return value
+
+
+class LocalRequirementResponse(BaseModel):
+    requirement_id: str
+    requirement_version_id: str
+    version: int
+    summary: str
 
 
 class JiraImportRequest(BaseModel):
@@ -157,6 +190,25 @@ class TestRunResponse(BaseModel):
     failed: int
     total: int
     external_sync: list[str]
+
+
+class TestCaseVersionDetail(BaseModel):
+    model_config = ConfigDict(strict=True)
+
+    test_case_version_id: str
+    title: Annotated[str, StringConstraints(min_length=1, max_length=512)]
+    steps: list[Annotated[str, StringConstraints(min_length=1, max_length=4_000)]] = Field(min_length=1, max_length=100)
+    expected_result: Annotated[str, StringConstraints(min_length=1, max_length=8_000)]
+    version: int
+    status: str
+
+    @field_validator("title", "steps", "expected_result")
+    @classmethod
+    def require_nonblank_content(cls, value: str | list[str]) -> str | list[str]:
+        items = [value] if isinstance(value, str) else value
+        if any(not item.strip() for item in items):
+            raise ValueError("Test case content must not be blank")
+        return value
 
 
 class ReviewDecisionRequest(BaseModel):
@@ -332,39 +384,55 @@ def _execute_idempotent_ai(
         ) from exc
 
 
+def _review_versions(session: Session, review: database_models.ReviewRequest) -> list[database_models.TestCaseVersion]:
+    versions = [session.get(database_models.TestCaseVersion, artifact_id) for artifact_id in review.artifact_ids]
+    typed = [version for version in versions if version is not None]
+    if (
+        review.artifact_type != "TEST_CASE_BATCH" or not typed or len(typed) != len(versions)
+        or len({version.requirement_version_id for version in typed}) != 1
+    ):
+        raise HTTPException(status_code=409, detail="Review artifact relationships are invalid")
+    return typed
+
+
+def _check_reviewer(
+    review: database_models.ReviewRequest,
+    versions: list[database_models.TestCaseVersion],
+    principal: AuthenticatedPrincipal,
+) -> None:
+    if review.reviewer is not None and review.reviewer != principal.principal_id:
+        raise HTTPException(status_code=403, detail="Review is assigned to a different authenticated principal")
+    if "administrator" not in principal.roles:
+        generators = {version.generated_by_principal_id for version in versions}
+        if None in generators:
+            raise HTTPException(status_code=403, detail="Unattributed historical reviews require an administrator")
+        if principal.principal_id in generators:
+            raise HTTPException(status_code=403, detail="A principal cannot review its own generated output")
+
+
 def _bind_reviewer(
     session: Session,
     review_id: str,
     principal: AuthenticatedPrincipal,
     *,
     claimed_reviewer: str | None = None,
+    bind: bool = True,
 ) -> database_models.ReviewRequest:
     review = session.scalar(
         select(database_models.ReviewRequest)
         .where(database_models.ReviewRequest.review_id == review_id)
         .with_for_update()
+        .execution_options(populate_existing=True)
     )
     if review is None:
         raise HTTPException(status_code=404, detail="Review not found")
     if claimed_reviewer is not None and claimed_reviewer != principal.principal_id:
         raise HTTPException(status_code=409, detail="Reviewer identity must match the authenticated principal")
-    if review.reviewer is not None and review.reviewer != principal.principal_id:
-        raise HTTPException(status_code=403, detail="Review is assigned to a different authenticated principal")
-    versions = [session.get(database_models.TestCaseVersion, artifact_id) for artifact_id in review.artifact_ids]
-    if review.artifact_type != "TEST_CASE_BATCH" or not versions or any(version is None for version in versions):
-        raise HTTPException(status_code=409, detail="Review artifact relationships are invalid")
-    typed_versions = [version for version in versions if version is not None]
-    requirement_ids = {version.requirement_version_id for version in typed_versions}
-    if len(requirement_ids) != 1:
-        raise HTTPException(status_code=409, detail="Review artifacts must belong to one requirement version")
-    is_administrator = "administrator" in principal.roles
-    generators = {version.generated_by_principal_id for version in typed_versions}
-    if None in generators and not is_administrator:
-        raise HTTPException(status_code=403, detail="Unattributed historical reviews require an administrator")
-    if principal.principal_id in generators and not is_administrator:
-        raise HTTPException(status_code=403, detail="A principal cannot review its own generated output")
-    review.reviewer = principal.principal_id
-    session.flush()
+    if review.status != "REVIEW_REQUIRED":
+        raise HTTPException(status_code=409, detail="Review is no longer pending")
+    _check_reviewer(review, _review_versions(session, review), principal)
+    if bind:
+        review.reviewer = principal.principal_id
     return review
 
 
@@ -537,6 +605,31 @@ def analyze_root_cause(
     )
 
 
+@router.post("/requirements", status_code=201, response_model=LocalRequirementResponse)
+def create_requirement(
+    request: LocalRequirementRequest, principal: RequirementWriter, session: DatabaseSession
+) -> LocalRequirementResponse:
+    try:
+        # Commit before returning so a database error cannot follow a 201.
+        with session.begin():
+            record = create_local_requirement(
+                session,
+                summary=request.summary,
+                description=request.description,
+                acceptance_criteria=request.acceptance_criteria,
+                actor_principal_id=principal.principal_id,
+            )
+            result = LocalRequirementResponse(
+                requirement_id=record.requirement_id,
+                requirement_version_id=record.requirement_version_id,
+                version=record.version,
+                summary=record.summary,
+            )
+    except SQLAlchemyError as exc:
+        raise HTTPException(status_code=503, detail="Unable to save local requirement") from exc
+    return result
+
+
 @router.post("/requirements/import/jira")
 def import_jira_requirement(request: JiraImportRequest, principal: JiraRequirementOperator, session: DatabaseSession) -> dict[str, object]:
     try:
@@ -611,19 +704,44 @@ def generate_persisted_tests(
 
 
 @router.get("/reviews/{review_id}")
-def get_review(review_id: str, _principal: Reader, session: DatabaseSession) -> dict[str, object]:
+def get_review(review_id: str, principal: Reader, session: DatabaseSession) -> dict[str, object]:
     review = session.get(database_models.ReviewRequest, review_id)
     if review is None:
         raise HTTPException(status_code=404, detail="Review not found")
     link = session.scalar(select(database_models.ExternalIssueLink).where(database_models.ExternalIssueLink.artifact_type == "REVIEW", database_models.ExternalIssueLink.artifact_id == review_id))
-    return {"review_id": review.review_id, "status": review.status, "artifact_ids": review.artifact_ids, "external_reference": link.issue_key if link else None}
+    requirement_version_id = None
+    actions = []
+    try:
+        versions = _review_versions(session, review)
+        requirement_version_id = versions[0].requirement_version_id
+        if (
+            review.status == "REVIEW_REQUIRED" and review.external_system == LocalIssueTracker.name
+            and get_settings().issue_tracker == "local"
+            and any(Permission.REVIEW in ROLE_PERMISSIONS.get(role, ()) for role in principal.roles)
+        ):
+            _check_reviewer(review, versions, principal)
+            actions = ["approve", "reject"] if review.review_started_at else ["start"]
+    except HTTPException:
+        pass
+    return {
+        "review_id": review.review_id, "status": review.status, "artifact_ids": review.artifact_ids,
+        "external_reference": link.issue_key if link else None, "external_system": review.external_system,
+        "reviewer": review.reviewer, "review_comment": review.review_comment,
+        "review_started_at": review.review_started_at, "requirement_version_id": requirement_version_id,
+        "available_actions": actions,
+    }
 
 
 @router.post("/reviews/{review_id}/sync")
 def sync_review(review_id: str, principal: JiraReviewer, session: DatabaseSession) -> dict[str, object]:
     try:
-        _bind_reviewer(session, review_id, principal)
+        pending = _bind_reviewer(session, review_id, principal, bind=False)
+        if pending.external_system != "JIRA" or get_settings().issue_tracker != "jira":
+            raise WorkflowConflict("Only Jira reviews support external status synchronization")
         review = _testing_workflow(session).sync_review(review_id)
+        review.reviewer = principal.principal_id
+        result = {"review_id": review.review_id, "status": review.status, "artifact_ids": review.artifact_ids}
+        _commit_review(session)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="Review not found") from exc
     except WorkflowConflict as exc:
@@ -633,15 +751,18 @@ def sync_review(review_id: str, principal: JiraReviewer, session: DatabaseSessio
             status_code=502,
             detail={"code": "EXTERNAL_SYNC_UNAVAILABLE", "message": str(exc)},
         ) from exc
-    return {"review_id": review.review_id, "status": review.status, "artifact_ids": review.artifact_ids}
+    except SQLAlchemyError:
+        session.rollback()
+        raise HTTPException(status_code=503, detail="Unable to save review state") from None
+    return result
 
 
 @router.post("/reviews/{review_id}/start")
 def start_review(review_id: str, principal: Reviewer, session: DatabaseSession) -> dict[str, object]:
     review = _bind_reviewer(session, review_id, principal)
-    review.review_started_at = datetime.now(timezone.utc)
-    review.active_review_seconds = None
-    session.flush()
+    if review.review_started_at is None:
+        review.review_started_at = datetime.now(timezone.utc)
+    _commit_review(session)
     return {"review_id": review.review_id, "review_started_at": review.review_started_at}
 
 
@@ -659,7 +780,7 @@ def complete_review_assessment(review_id: str, request: ReviewAssessmentRequest,
     review.was_modified = request.was_modified
     review.validated_coverage = request.validated_coverage
     review.rejection_reasons = request.rejection_reasons
-    session.flush()
+    _commit_review(session)
     return {
         "review_id": review.review_id, "active_review_seconds": review.active_review_seconds,
         "was_modified": review.was_modified, "validated_coverage": review.validated_coverage,
@@ -669,22 +790,36 @@ def complete_review_assessment(review_id: str, request: ReviewAssessmentRequest,
 
 @router.post("/reviews/{review_id}/decision")
 def decide_local_review(review_id: str, request: ReviewDecisionRequest, principal: Reviewer, session: DatabaseSession) -> dict[str, object]:
-    review = _bind_reviewer(session, review_id, principal, claimed_reviewer=request.reviewer)
-    tracker = _issue_tracker()
-    if not isinstance(tracker, LocalIssueTracker):
-        raise HTTPException(status_code=409, detail="Review decisions must be made in the configured external issue tracker")
-    link = session.scalar(select(database_models.ExternalIssueLink).where(database_models.ExternalIssueLink.artifact_type == "REVIEW", database_models.ExternalIssueLink.artifact_id == review_id))
-    if link is None:
-        raise HTTPException(status_code=409, detail="Review has no issue link")
-    tracker.set_issue_status(link.issue_key, request.status)
-    review.review_comment = request.comment
-    synced = _testing_workflow(session).sync_review(review_id)
+    decision = request.status.strip().upper()
+    if decision not in {"APPROVED", "REJECTED"}:
+        raise HTTPException(status_code=409, detail="Review decision must be APPROVED or REJECTED")
+    try:
+        review = _bind_reviewer(session, review_id, principal, claimed_reviewer=request.reviewer)
+        if review.external_system != LocalIssueTracker.name or get_settings().issue_tracker != "local":
+            raise HTTPException(status_code=409, detail="Review decisions must be made in the configured external issue tracker")
+        review.review_comment = request.comment
+        apply_review_decision(session, review, decision)
+        result = {"review_id": review.review_id, "status": review.status, "artifact_ids": review.artifact_ids}
+        _commit_review(session)
+    except WorkflowConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except SQLAlchemyError:
+        session.rollback()
+        raise HTTPException(status_code=503, detail="Unable to save review state") from None
     log_security_event(
         "review_decision",
         principal_id=principal.principal_id,
         reason="administrator_override" if "administrator" in principal.roles else "reviewer_decision",
     )
-    return {"review_id": synced.review_id, "status": synced.status, "artifact_ids": synced.artifact_ids}
+    return result
+
+
+def _commit_review(session: Session) -> None:
+    try:
+        session.commit()
+    except SQLAlchemyError:
+        session.rollback()
+        raise HTTPException(status_code=503, detail="Unable to save review state") from None
 
 
 @router.post("/test-runs", response_model=TestRunResponse)
@@ -700,6 +835,36 @@ def launch_test_run(request: TestRunRequest, principal: TestSubmitter, session: 
         )
     except WorkflowConflict as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.get(
+    "/requirements/{requirement_version_id}/test-case-versions/{test_case_version_id}",
+    response_model=TestCaseVersionDetail,
+)
+def get_test_case_version_detail(
+    requirement_version_id: str, test_case_version_id: str, _principal: Reader, session: DatabaseSession,
+) -> TestCaseVersionDetail:
+    version = session.scalar(select(database_models.TestCaseVersion).where(
+        database_models.TestCaseVersion.requirement_version_id == requirement_version_id,
+        database_models.TestCaseVersion.test_case_version_id == test_case_version_id,
+    ))
+    if version is None:
+        raise HTTPException(status_code=404, detail="Test case version not found")
+    content = version.content if isinstance(version.content, dict) else {}
+    try:
+        return TestCaseVersionDetail(
+            test_case_version_id=version.test_case_version_id,
+            title=content.get("title"),
+            steps=content.get("steps"),
+            expected_result=content.get("expected_result"),
+            version=version.version,
+            status=version.status,
+        )
+    except ValidationError:
+        raise HTTPException(
+            status_code=500,
+            detail={"code": "INVALID_TEST_CASE_CONTENT", "message": "Saved test case details are invalid"},
+        ) from None
 
 
 @router.get("/traceability/requirements/{requirement_version_id}")

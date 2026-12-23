@@ -1,0 +1,710 @@
+{
+  "annotations": [
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "A04",
+          "label": "PASS",
+          "note": ""
+        },
+        {
+          "rule_id": "A12",
+          "label": "PASS",
+          "note": ""
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "NEEDS_CLARIFICATION",
+        "note": "AI-assisted documentation of human-confirmed decision: The creation request lists work_order_id and vin only. The requirement lists created_at as a field, but does not establish whether it is defaulted; the case does not establish that input or specify how to verify the stored PENDING/null state."
+      },
+      "requirement_version_id": "REQV-4754B1056904",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-2F6C58DED003458790E2CD5FBD68F4A1"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "A02",
+          "label": "PASS",
+          "note": ""
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "PASS",
+        "note": ""
+      },
+      "requirement_version_id": "REQV-4754B1056904",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-1378A8CAF41D4F9A8A3B9215AFD503CB"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "A06",
+          "label": "PASS",
+          "note": ""
+        },
+        {
+          "rule_id": "A13",
+          "label": "PASS",
+          "note": ""
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "PASS",
+        "note": ""
+      },
+      "requirement_version_id": "REQV-4754B1056904",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-E37AC5164FF749CA8080A67985AD6BE3"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "A08",
+          "label": "FAIL",
+          "note": "AI-assisted documentation of human-confirmed decision: The case requests PENDING to RESOLVED without specifying a valid resolved_at. Rule 4 also rejects a missing resolution timestamp, so the rejection is not isolated to the direct-transition prohibition in AC-04."
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "FAIL",
+        "note": "AI-assisted documentation of human-confirmed decision: Only work_order_id is supplied for a direct transition to RESOLVED. A missing resolved_at can independently cause rejection; the case does not set a valid timestamp or describe how to distinguish the two validation conditions."
+      },
+      "requirement_version_id": "REQV-4754B1056904",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-A1338313FD614596A5E9B86312506DA2"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "A07",
+          "label": "NEEDS_CLARIFICATION",
+          "note": "AI-assisted documentation of human-confirmed decision: The fixed resolved_at is 1700000000, but the existing IN_PROGRESS fixture does not specify created_at. The case cannot establish that the timestamp is valid under rule 6 and AC-05 from the provided fixture."
+        },
+        {
+          "rule_id": "A11",
+          "label": "PASS",
+          "note": ""
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "NEEDS_CLARIFICATION",
+        "note": "AI-assisted documentation of human-confirmed decision: The action requires resolved_at greater than or equal to created_at, but the starting record has no stated created_at value. The setup needs that timestamp and an observable saved outcome to verify the positive transition reliably."
+      },
+      "requirement_version_id": "REQV-4754B1056904",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-C799146362DF4BA8A35660444E42E5F1"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "A11",
+          "label": "PASS",
+          "note": ""
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "PASS",
+        "note": ""
+      },
+      "requirement_version_id": "REQV-4754B1056904",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-E7F8A8F68FF84D598CE905E2877F1421"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "A14",
+          "label": "NEEDS_CLARIFICATION",
+          "note": "AI-assisted documentation of human-confirmed decision: Test data lists created_at 1700000100 and resolved_at 1700000000, but the existing IN_PROGRESS precondition never establishes its stored created_at. Clarify whether the fixture actually has the listed creation time and uses the intended timestamp representation."
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "NEEDS_CLARIFICATION",
+        "note": "AI-assisted documentation of human-confirmed decision: The existing work order is only specified as IN_PROGRESS. Although two numeric timestamps appear in test data, no setup step establishes the listed created_at of that record or confirms the representation used by the system."
+      },
+      "requirement_version_id": "REQV-4754B1056904",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-32812F6DD3BD40549394F07E724F87EE"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "A10",
+          "label": "PASS",
+          "note": ""
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "NEEDS_CLARIFICATION",
+        "note": "AI-assisted documentation of human-confirmed decision: The fixture says only that the work order is RESOLVED. It does not specify a valid stored resolved_at or how to isolate the status-immutability rejection from a non-null timestamp becoming invalid in IN_PROGRESS under rule 5."
+      },
+      "requirement_version_id": "REQV-4754B1056904",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-3A7028CD081D4C1DA03206F5665EA0E7"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "A03",
+          "label": "PASS",
+          "note": ""
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "PASS",
+        "note": ""
+      },
+      "requirement_version_id": "REQV-4754B1056904",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-3A7DC7569D48433B8A23390CC429C5F2"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "A05",
+          "label": "NEEDS_CLARIFICATION",
+          "note": "AI-assisted documentation of human-confirmed decision: The sole action says create or update with CANCELLED. No choice or existing update fixture is specified, so it is unclear which operation demonstrates AC-10 and whether a rejection would isolate the unsupported status."
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "FAIL",
+        "note": "AI-assisted documentation of human-confirmed decision: The steps leave create versus update undecided, and the preconditions are empty. The test provides neither a definite operation nor any existing update fixture needed to execute an unambiguous negative scenario."
+      },
+      "requirement_version_id": "REQV-4754B1056904",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-2601F759C6CD49EC97C326EC41F47065"
+    },
+    {
+      "assertion_correctness": {
+        "label": "FAIL",
+        "note": "AI-assisted documentation of human-confirmed decision: The expected result says either accept or reject equal timestamps. This conflicts with the approved interpretation of rule 6 and AC-05, which permits equality when other conditions hold."
+      },
+      "assumption_check": {
+        "label": "FAIL",
+        "note": "AI-assisted documentation of human-confirmed decision: The model lists equality validity as an unsupported assumption and allows the possibility that equal timestamps are invalid solely on that basis. Rule 6 already permits equality as a timestamp constraint; that additional uncertainty is not supported by the stated rule."
+      },
+      "coverage": [
+        {
+          "rule_id": "A07",
+          "label": "FAIL",
+          "note": "AI-assisted documentation of human-confirmed decision: AC-05 permits IN_PROGRESS to RESOLVED with a valid timestamp. The test supplies equal timestamps but its expected result allows either acceptance or rejection, so it does not verify the permitted transition."
+        },
+        {
+          "rule_id": "A15",
+          "label": "FAIL",
+          "note": "AI-assisted documentation of human-confirmed decision: Rule 6 excludes only timestamps earlier than created_at. The approved A15 checkpoint therefore permits equality when the other conditions hold; the stored expected result explicitly allows rejection and does not test this boundary correctly."
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "FAIL",
+        "note": "AI-assisted documentation of human-confirmed decision: The expected result permits either outcome at equality and hence supplies no determinate success criterion. The fixture also does not establish the precise stored created_at despite listing it in test data."
+      },
+      "requirement_version_id": "REQV-4754B1056904",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-6FFE8AB6553B4D1B87BB957DC2A0D98B"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "A04",
+          "label": "PASS",
+          "note": ""
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "PASS",
+        "note": ""
+      },
+      "requirement_version_id": "REQV-4754B1056904",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-4C624A98FB7A4594923A09737693CE19"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "A12",
+          "label": "NEEDS_CLARIFICATION",
+          "note": "AI-assisted documentation of human-confirmed decision: The precondition allows PENDING or IN_PROGRESS and lists only one work_order_id. It is unclear whether a PENDING fixture is actually exercised; the single retrieval cannot establish both states."
+        },
+        {
+          "rule_id": "A13",
+          "label": "NEEDS_CLARIFICATION",
+          "note": "AI-assisted documentation of human-confirmed decision: The same case permits either PENDING or IN_PROGRESS and retrieves one ID, so it does not establish that an IN_PROGRESS record is actually checked."
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "NEEDS_CLARIFICATION",
+        "note": "AI-assisted documentation of human-confirmed decision: The title and expectation refer to both statuses, but the precondition says either status and the steps retrieve one record. Clarify separate fixtures or repetitions before treating the two-state check as reproducible."
+      },
+      "requirement_version_id": "REQV-4754B1056904",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-4A8C3D60D8154C57A5D673166C9ABBBD"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "A11",
+          "label": "PASS",
+          "note": ""
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "PASS",
+        "note": ""
+      },
+      "requirement_version_id": "REQV-4754B1056904",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-9BC19172C3884F57A75D2CE6FD83ADAC"
+    },
+    {
+      "assertion_correctness": {
+        "label": "NEEDS_CLARIFICATION",
+        "note": "AI-assisted documentation of human-confirmed decision: The requirement restricts status transitions and timestamps, but does not define whether vin or created_at may be edited after creation. The case explicitly leaves its expected outcome pending clarification."
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "FAIL",
+        "note": "AI-assisted documentation of human-confirmed decision: The action says update vin or created_at, but only a VIN value is provided and the expected outcome remains unspecified. There is no chosen update operation and no determinate assertion."
+      },
+      "requirement_version_id": "REQV-4754B1056904",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed. Human-confirmed no verified checkpoint mapping.",
+      "test_case_version_id": "TCV-29A627BC5F154E25AE87731C12B40327"
+    },
+    {
+      "assertion_correctness": {
+        "label": "NEEDS_CLARIFICATION",
+        "note": "AI-assisted documentation of human-confirmed decision: The original requirement provides no concurrent-update conflict policy or ordering guarantee, and the expected outcome explicitly says concurrent behavior is unclear. No required final state can be derived from it."
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "FAIL",
+        "note": "AI-assisted documentation of human-confirmed decision: The case requests simultaneous updates without listing their target statuses, starting status, coordination method, or an observable expected final state; its expected result is exploratory rather than verifiable."
+      },
+      "requirement_version_id": "REQV-4754B1056904",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed. Human-confirmed no verified checkpoint mapping.",
+      "test_case_version_id": "TCV-BC3D09B41C59429BAD9A1F9F211EAE79"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "B01",
+          "label": "PASS",
+          "note": ""
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "PASS",
+        "note": ""
+      },
+      "requirement_version_id": "REQV-982693695AD8",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-6AACC42B7A6D47E29DCB53EC54F6D294"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "B03",
+          "label": "PASS",
+          "note": ""
+        },
+        {
+          "rule_id": "B05",
+          "label": "PASS",
+          "note": ""
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "PASS",
+        "note": ""
+      },
+      "requirement_version_id": "REQV-982693695AD8",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-93326025EB5447D2B64975AD67EB035E"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "B04",
+          "label": "PASS",
+          "note": ""
+        },
+        {
+          "rule_id": "B05",
+          "label": "PASS",
+          "note": ""
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "NEEDS_CLARIFICATION",
+        "note": "AI-assisted documentation of human-confirmed decision: The original inputs are a four-space string and a tab character, with two attempts in sequence. The case does not establish separate/reset fixtures or independent before-and-after status verification for the two attempts."
+      },
+      "requirement_version_id": "REQV-982693695AD8",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-2D413341FAC146CCB95CA8F6D3CFEB8E"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "B02",
+          "label": "NEEDS_CLARIFICATION",
+          "note": "AI-assisted documentation of human-confirmed decision: The data explicitly sets resolution_reason to null, while the step says not to provide a resolution reason. The acceptance criteria identify a missing reason but do not establish that omission and explicit null are equivalent."
+        },
+        {
+          "rule_id": "B05",
+          "label": "PASS",
+          "note": ""
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "FAIL",
+        "note": "AI-assisted documentation of human-confirmed decision: The data specifies null and the action specifies omission, which can be different requests. The case does not select an exact request representation; it cannot be reproduced unambiguously as the missing-field test."
+      },
+      "requirement_version_id": "REQV-982693695AD8",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-AB12C999E1C94B16B1EA2839F70ADA7D"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "B01",
+          "label": "PASS",
+          "note": ""
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "PASS",
+        "note": ""
+      },
+      "requirement_version_id": "REQV-982693695AD8",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-8731C2FBD69147E8B6446B8070448456"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "B04",
+          "label": "PASS",
+          "note": ""
+        },
+        {
+          "rule_id": "B05",
+          "label": "PASS",
+          "note": ""
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "PASS",
+        "note": ""
+      },
+      "requirement_version_id": "REQV-982693695AD8",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-2AB6E8457A29488EB899BA94D4642F32"
+    },
+    {
+      "assertion_correctness": {
+        "label": "NEEDS_CLARIFICATION",
+        "note": "AI-assisted documentation of human-confirmed decision: The requirement gives no maximum reason length or truncation behavior; the expected result permits either acceptance or rejection according to unspecified constraints, so a specific length-boundary assertion cannot be validated."
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "B01",
+          "label": "FAIL",
+          "note": "AI-assisted documentation of human-confirmed decision: The precondition specifies an otherwise eligible transition, yet the expected result permits both acceptance and rejection and therefore does not verify B01's accepted non-blank transition."
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "FAIL",
+        "note": "AI-assisted documentation of human-confirmed decision: The data is a descriptive phrase about repetition, not a constructed input of a specified length. The expected result allows either outcome, so the boundary test lacks specific input and a determinate assertion."
+      },
+      "requirement_version_id": "REQV-982693695AD8",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-75B090A19B2C4C8F91860FC6B8046C36"
+    },
+    {
+      "assertion_correctness": {
+        "label": "NEEDS_CLARIFICATION",
+        "note": "AI-assisted documentation of human-confirmed decision: The acceptance criteria do not define treatment of special or control characters. The expected result only observes behavior, so there is no specified character-handling outcome to judge as correct."
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "B01",
+          "label": "FAIL",
+          "note": "AI-assisted documentation of human-confirmed decision: The test uses a non-blank string with newline, tab and bell and an eligible starting status, but only observes acceptance or rejection. It does not verify the expected accepted transition under B01."
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "FAIL",
+        "note": "AI-assisted documentation of human-confirmed decision: The data contains actual newline, tab and bell characters, but the expected result merely records whether rejection or acceptance occurs; the case supplies no verifiable pass criterion."
+      },
+      "requirement_version_id": "REQV-982693695AD8",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-9B608AEEC65248E1A0BD4E16F2F21B85"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "B01",
+          "label": "NEEDS_CLARIFICATION",
+          "note": "AI-assisted documentation of human-confirmed decision: The eligible initial statuses are not defined by the requirement; the case requests all applicable initial statuses but lists only In Progress. Clarify eligibility before verifying the positive transition."
+        },
+        {
+          "rule_id": "B03",
+          "label": "NEEDS_CLARIFICATION",
+          "note": "AI-assisted documentation of human-confirmed decision: The empty-string variant is mentioned in steps but the data includes only a valid reason. The eligible fixtures and actual empty-string request are not established."
+        },
+        {
+          "rule_id": "B04",
+          "label": "NEEDS_CLARIFICATION",
+          "note": "AI-assisted documentation of human-confirmed decision: The whitespace-only variant is mentioned but no concrete whitespace-only input or eligible fixture is supplied; the data contains only Issue resolved."
+        },
+        {
+          "rule_id": "B05",
+          "label": "NEEDS_CLARIFICATION",
+          "note": "AI-assisted documentation of human-confirmed decision: The expected result requires status preservation on rejection, but the initial statuses and actual negative requests are not enumerated, and there is no explicit read-back step for each rejection."
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "FAIL",
+        "note": "AI-assisted documentation of human-confirmed decision: The steps call for several initial states and valid/invalid reasons but the data specifies only In Progress and Issue resolved. The requirement does not define the eligibility matrix, and the case gives no concrete negative data or per-attempt state verification."
+      },
+      "requirement_version_id": "REQV-982693695AD8",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-81F1AE8875A7473B9833DA0FE8743DC6"
+    },
+    {
+      "assertion_correctness": {
+        "label": "PASS",
+        "note": ""
+      },
+      "assumption_check": {
+        "label": "PASS",
+        "note": ""
+      },
+      "coverage": [
+        {
+          "rule_id": "B04",
+          "label": "PASS",
+          "note": ""
+        },
+        {
+          "rule_id": "B05",
+          "label": "PASS",
+          "note": ""
+        }
+      ],
+      "coverage_reviewed": true,
+      "executability": {
+        "label": "PASS",
+        "note": ""
+      },
+      "requirement_version_id": "REQV-982693695AD8",
+      "review_notes": "AI-assisted documentation of human-confirmed decision: Labels supplied and confirmed by human_reviewer_01; evidence explanations prepared from frozen requirement and case content. No independent human-authored note is claimed.",
+      "test_case_version_id": "TCV-4FAC35F200984EA5A562DE095562EE5C"
+    }
+  ],
+  "human_author": "human_reviewer_01",
+  "human_confirmed": true,
+  "snapshot_sha256": "7de3a7719346b8c64cb89129a64d2fca2d805d80852dcaa6de9577cca6ae4b3f"
+}

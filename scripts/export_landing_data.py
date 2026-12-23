@@ -3,31 +3,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from automotive_quality.domains.evaluation.ai_value import RCA_METRIC_VERSION
+from automotive_quality.domains.evaluation.rca_presentation import (
+    mean,
+    validate_rca_v2_provenance,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
-RCA_V2_SOURCE_REPORT = "artifacts/ai_value/rca_report.json"
-RCA_V2_COMPARISON_REPORT = "docs/reports/RCA_METRIC_INTEGRITY_V2_COMPARISON.md"
-
-
-def mean(section: dict, key: str) -> float:
-    return float(section[key]["mean"])
-
-
-def validate_rca_v2_provenance(rca: dict, rca_v2: dict) -> None:
-    if rca_v2["scoring_version"] != RCA_METRIC_VERSION:
-        raise ValueError("Corrected RCA scoring version is not supported by this exporter")
-    if rca_v2["source_experiment_id"] != rca["experiment"]["experiment_id"]:
-        raise ValueError("Corrected RCA metrics do not match the preserved source experiment")
-    if rca_v2["source_historical_report"] != RCA_V2_SOURCE_REPORT:
-        raise ValueError("Corrected RCA metrics name an unexpected historical report")
-    if rca_v2["source_comparison_report"] != RCA_V2_COMPARISON_REPORT:
-        raise ValueError("Corrected RCA metrics name an unexpected comparison report")
-    if rca_v2["historical_v1"]["quality_gate"] != rca["quality_gates"]["status"]:
-        raise ValueError("Corrected RCA provenance does not match the preserved policy decision")
-    for metric in ("evidence_support_rate", "unsupported_claim_rate", "root_cause_accuracy"):
-        if rca_v2["historical_v1"][metric] != mean(rca["ai_assisted"], metric):
-            raise ValueError(f"Corrected RCA provenance does not match historical {metric}")
 
 
 def main() -> None:

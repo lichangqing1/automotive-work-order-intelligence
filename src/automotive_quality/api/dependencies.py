@@ -14,7 +14,8 @@ def database_session() -> Generator[Session, None, None]:
     session = sessionmaker(bind=get_engine(), expire_on_commit=False)()
     try:
         yield session
-        session.commit()
+        if session.in_transaction():
+            session.commit()
     except SQLAlchemyError:
         session.rollback()
         raise
