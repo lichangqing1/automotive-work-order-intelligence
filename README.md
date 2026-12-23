@@ -1,162 +1,132 @@
-# Automotive Work Order Data Quality & AI-Assisted Test Engineering Platform
+# Automotive Work Order Data Quality & AI-Assisted Test Engineering
 
 English | [简体中文](README.zh-CN.md)
 
-An evidence-first portfolio project that combines automotive work-order data quality, test development, governed AI assistance, human review, and measurable release gates in one traceable PostgreSQL-backed platform.
+A portfolio project for AI test development, AI quality evaluation, SDET and API test development. It combines a real PostgreSQL-backed work-order quality platform with AI-assisted test design, independent human review, and reproducible evaluation of model failures.
 
-**Explore:** [live bilingual recruiter site](https://automotive-ai-quality-engineering.p154820.chatgpt.site/en) · [portfolio evidence map](docs/portfolio/README.md) · [architecture](docs/portfolio/ARCHITECTURE.md) · [reproducible demo](docs/portfolio/DEMO_GUIDE.md) · [source repository](https://github.com/lichangqing1/automotive-work-order-intelligence)
+## Quick demo
 
-## Verified engineering highlights
+- [Interactive Landing (EN)](https://automotive-ai-quality-engineering.p154820.chatgpt.site/en) — existing bilingual portfolio prototype; simulated workflow, not a live backend.
+- [Five-minute demonstration](docs/portfolio/DEMO_GUIDE.md) — browse the actual frozen Task 006 evidence offline, or use the full API-backed Workbench locally.
+- [Architecture](docs/portfolio/ARCHITECTURE.md) · [Evidence map](docs/portfolio/README.md) · [Source repository](https://github.com/lichangqing1/automotive-work-order-intelligence).
 
-- A controlled **30,000-record synthetic** work-order benchmark injected 1,200 known defects and detected 1,200/1,200 within that declared benchmark. This is not a production-accuracy claim.
-- Versioned DQ rules, quarantine, source-to-target reconciliation, SQL marts, API contracts, test evidence, and immutable dataset identities share one authoritative PostgreSQL runtime.
-- AI-generated tests remain `REVIEW_REQUIRED`; pending or rejected versions cannot execute. Submitted test results are validated evidence, not automatically executed test steps.
-- Provider-backed operations use authenticated identities, RBAC, Redis quotas/leases, durable PostgreSQL operation claims, response replay, and `AMBIGUOUS` recovery.
-- [GitHub Actions run 43178347023](https://github.com/lichangqing1/automotive-work-order-intelligence/actions/runs/43178347023) passed at commit `719a0bc`: PostgreSQL 12 passed with zero skips, Redis 4 passed with zero skips, and the full suite reported 246 passed and 1 intentional live-Jira skip.
-- Both historical AI quality policies remain **BLOCK**. Controlled synthetic staging is **CONDITIONAL GO**; shared and production deployment remain **NO-GO** pending operational controls.
-
-## Architecture overview
-
-The project is a modular monolith. FastAPI `/api/v1`, domain/application services, SQLAlchemy/Alembic, and PostgreSQL form the authoritative engineering runtime. Streamlit is an API-only engineering console. The bilingual landing site is a separate, read-only portfolio presentation.
-
-```text
-Landing site (read-only evidence)      Streamlit engineering console
-                                                  │
-                                                  ▼
-                                      FastAPI /api/v1
-                           auth → RBAC → limits → Redis admission
-                                                  │
-                             domain and application services
-                       DQ · reconciliation · tests · reviews · AI
-                           │                         │
-                           ▼                         ▼
-                 PostgreSQL + audits      Mock/OpenAI provider
-                                           Local/Jira tracker
-```
-
-See the [implemented architecture and protected AI lifecycle diagrams](docs/portfolio/ARCHITECTURE.md). The diagrams deliberately exclude unimplemented Celery workers and pgvector retrieval.
-
-## Core capabilities
-
-| Area | Implemented capability |
-|---|---|
-| Data quality | Completeness, uniqueness, validity, comparison, conditional, foreign-key, range, regex, freshness, and aggregate reconciliation rules |
-| Data lifecycle | Immutable dataset versions, content fingerprints, repeat-safe ingestion, quarantine, and durable attempt auditing |
-| Reconciliation | Raw − quarantined = clean plus grouped source, SQL mart, and API variance evidence |
-| Test engineering | Versioned cases, approvals, runs, expected/actual results, dataset identity, evidence, defects, and requirement traceability |
-| AI assistance | Provider-neutral structured requirement analysis, test generation, DQ-rule drafts, RCA, prompt hashes, and AI-run auditing |
-| AI governance | Review-required assets, exact evidence-ID checks, human review completeness, deterministic policies, and preserved BLOCK decisions |
-| API security | Bearer authentication, RBAC, actor attribution, 1 MiB body limit, constrained schemas, Jira DLP, sanitized errors, and security events |
-| Distributed protection | Redis rate limits and concurrency leases plus durable AI-operation idempotency and reconciliation status |
-| Delivery | Alembic migrations, Docker, PostgreSQL/Redis integration gates, Ruff, pytest, pip-audit, and bilingual landing build |
-
-Redis actively enforces rate limits and provider concurrency. It is **not** presented as a background task-worker system; Celery-style workers remain outside the implemented scope.
-
-## Engineering case studies
-
-1. [Data quality: controlled defects, quarantine, and reconciliation](docs/portfolio/CASE_DATA_QUALITY.md)
-2. [RCA metric integrity: why 94.52% became 13.33%](docs/portfolio/CASE_RCA_METRIC_INTEGRITY.md)
-3. [AI retry safety: durable claims after ambiguous 503 responses](docs/portfolio/CASE_AI_RETRY_SAFETY.md)
-
-Each case links the problem, reproduction, root cause, implementation, tests, before/after evidence, and remaining limitations.
-
-## Corrected AI evaluation interpretation
-
-The preserved `ai-value-v1` RCA report originally recorded 94.52% evidence support and 5.48% unsupported claims. A later metric-integrity review found that v1 conflated citation correctness with actual claim support and gave overly favorable treatment to omitted or incorrectly identified claims.
-
-| RCA metric | Preserved historical v1 | Corrected `rca-metrics-v2` | Current interpretation |
-|---|---:|---:|---|
-| Evidence support | 94.52% | **13.33%** | v1 overstated support |
-| Unsupported claims | 5.48% | **76.67%** | unacceptable claim risk |
-| Root-cause accuracy | 0% | **0%** | autonomous diagnosis blocked |
-| Quality policy | BLOCK | **BLOCK** | decision unchanged |
-
-The current portfolio uses the corrected v2 values from the [comparison report](docs/reports/RCA_METRIC_INTEGRITY_V2_COMPARISON.md) and [versioned derived record](docs/portfolio/data/rca_metrics_v2.json). The historical JSON, human reviews, datasets, thresholds, and manifest remain unchanged for provenance.
-
-Test generation showed metric-specific gains—49.35% AI-assisted requirement coverage versus 5.83% for the deterministic template baseline and 48.98% measured human-effort saving—but did not beat 63.78% human-only coverage and recorded a 100% unsupported-assumption rate. Its policy also remains `BLOCK`.
-
-## Reproducible demo
-
-The [demonstration guide](docs/portfolio/DEMO_GUIDE.md) uses synthetic fixtures, `MockProvider`, `LocalIssueTracker`, and isolated test infrastructure. It requires no paid provider, live Jira, customer data, database reset, or Redis flush.
-
-Validation-only preview:
+Fastest meaningful demo, from the installed project environment:
 
 ```bash
-source .venv/bin/activate
-pytest -q tests/test_automotive_generator_quality.py
-pytest -q tests/test_api_authentication.py tests/test_api_authorization.py
-pytest -q tests/test_ai_operation_idempotency.py tests/test_rca_metric_integrity.py
-python scripts/export_landing_data.py
-pytest -q tests/test_landing_data.py
+python -m streamlit run dashboard/test_quality_view.py --server.address 127.0.0.1
 ```
 
-These commands validate deterministic detection, security denials, idempotency contracts, corrected RCA scoring, and landing provenance. They do not claim to execute manual test steps automatically.
+Open the local URL reported by Streamlit. This page requires no FastAPI, PostgreSQL, Redis or LLM service. It recomputes the frozen scores and displays masked case content and human review evidence.
 
-## Security, retry, and release gates
+## Engineering highlights
 
-All `/api/v1` operations require bearer authentication except minimal liveness. Authorization, Redis admission, request validation, and business dependencies are independently enforced. Shared/staging/production provider calls require an 8–128 character `Idempotency-Key`.
+| Evidence | Engineering contribution |
+| --- | --- |
+| 26 real-model cases, 20 checkpoints, 36 evidence notes | Human-confirmed quality rubric, deterministic scoring and failure analysis (Task 006) |
+| RCA evidence support 94.52% → 13.33% | Evaluator defect reproduction, metric correction and historical rescore without rewriting evidence |
+| 30,000 synthetic work orders; 1,200/1,200 injected defects detected | Controlled Python/SQL data quality, quarantine and reconciliation; not production accuracy |
+| Durable operation claims and replay | Redis leases, PostgreSQL idempotency, safe recovery of ambiguous outcomes |
+| Independent review | Operator/reviewer RBAC, terminal state protection, PostgreSQL row locking and rollback |
 
-```text
-GET /api/v1/ai-operations/{operation_id}
-```
+## AI evaluation results
 
-The authenticated status endpoint exposes a caller's operation state for safe reconciliation. `SUCCEEDED` requests replay their stored response; payload conflicts, in-progress work, and ambiguous outcomes return controlled conflicts. `RUNNING` and `AMBIGUOUS` operations are never automatically re-executed. Exactly-once external-provider execution or billing across arbitrary crashes is not guaranteed.
+### Human-reviewed test-case quality (Task 006)
 
-Read [authentication](docs/API_AUTHENTICATION.md), [authorization](docs/API_AUTHORIZATION.md), [rate limiting](docs/API_RATE_LIMITING.md), [security hardening](docs/API_SECURITY_HARDENING.md), [operation idempotency](docs/AI_OPERATION_IDEMPOTENCY.md), and the [release gate](docs/reports/C1_SECURITY_RELEASE_GATE.md).
+GPT-4.1-mini / generation Prompt v3; two requirements, two real-provider batches, 26 persisted generated cases, 20 human-approved atomic checkpoints and 36 adverse-judgment evidence notes. Labels were confirmed by a human reviewer; notes are AI-assisted documentation of those decisions.
 
-## Technology
+| Metric | Result | Definition |
+| --- | ---: | --- |
+| Verified Requirement Coverage | **60.00% (12/20)** | Distinct human-verified covered checkpoints / all 20 defined checkpoints |
+| Assertion Correctness | **80.77% (21/26)** | Cases with PASS assertion judgment / all 26 persisted cases |
+| Executability | **42.31% (11/26)** | Cases with PASS executability judgment / all 26 persisted cases |
+| Unsupported Assumption Rate | **3.85% (1/26)** | Cases with FAIL assumption judgment / all 26 persisted cases |
 
-Python 3.12 · FastAPI · Pydantic · PostgreSQL 16 · SQLAlchemy 2 · Alembic · Redis 7 · pytest · Ruff · OpenAI structured outputs · Jira REST · Streamlit · Docker · GitHub Actions · React/Vinext landing site
+Model-declared `covers` never earns coverage credit. NEEDS_CLARIFICATION stays in the denominator; coverage is pooled over checkpoints, not mean per-requirement percentages. Executability is human-assessed specification quality, not executed-test success. This small frozen baseline is not overall model accuracy; no v3/v4 comparison has been completed.
 
-## Development
+Evidence: [rubric and reproduction](evaluation/workbench_test_quality/README.md), [scoring code](src/automotive_quality/domains/evaluation/test_case_quality.py), [read-only evidence viewer](dashboard/test_quality_view.py), [validation tests](tests/test_test_case_quality.py). The versioned dataset under `evaluation/workbench_test_quality/v1/` is a [sanitized public derivative](evaluation/workbench_test_quality/v1/PUBLIC_DERIVATIVE.md), not the private original model output. Four VIN-like values were replaced without changing human judgments or scoring. Use the masked viewer for presentations.
+
+### Separate historical AI benchmark and RCA correction
+
+The earlier `ai-value-v1` benchmark compared 30 test-generation requirements and 30 RCA cases over three real-model runs. Its test-generation coverage was 49.35% AI-assisted, 5.83% deterministic template and 63.78% human-only; measured human-effort saving was 48.98% (mean human design time versus mean AI-candidate review time), and recorded unsupported-assumption rate was 100% under that historical metric definition. These are a separate population and rubric, not Task 006 scores. Efficiency is not equal-quality completion or production accuracy.
+
+| AI RCA metric | Historical v1 (preserved) | Corrected v2 |
+| --- | ---: | ---: |
+| Citation validity | 100.00% | 90.00% |
+| Evidence correctness | 94.52% | 84.52% |
+| Evidence support | 94.52% | **13.33%** |
+| Unsupported claims | 5.48% | 76.67% |
+| Root-cause accuracy | 0% | 0% |
+| RCA quality policy | BLOCK | BLOCK |
+
+V1 conflated citation correctness and claim support, rewarded omitted structured claims and could let duplicate citations or incorrect root-cause identities inflate scores. V2 separates valid IDs (exist in the case), correct IDs (member of the curated supporting set), and supported assertions (a correct claim-level citation and matching root-cause identity when asserted). It deduplicates references, uses normalized exact or curated equivalent labels, and treats abstention explicitly. A regression case with a known but unrelated evidence ID is valid as a citation but not correct or supporting; another rejects a wrong root cause even with a correct-looking citation. The same preserved outputs and 90 human reviews were rescored, not regenerated. This is deterministic curated-relationship scoring, not unrestricted prose entailment.
+
+Both historical AI quality policies (test generation and RCA) remain **BLOCK**; corrected RCA also remains BLOCK. See [RCA case study](docs/portfolio/CASE_RCA_METRIC_INTEGRITY.md), [comparison](docs/reports/RCA_METRIC_INTEGRITY_V2_COMPARISON.md), [versioned metrics](docs/portfolio/data/rca_metrics_v2.json), and [regression tests](tests/test_rca_metric_integrity.py).
+
+## Selected failure cases
+
+These are confirmed Task 006 judgments; the case shorthand follows the frozen worksheet. Use the masked viewer to inspect the associated persistent IDs and evidence.
+
+| Case and source | Observed problem | Confirmed human judgment / impact |
+| --- | --- | --- |
+| A-T04 — A08, AC-04 direct PENDING → RESOLVED prohibited | No valid resolved_at supplied; another rule can cause rejection | Coverage FAIL, assertion PASS, executability FAIL: intended rejection not isolated |
+| A-T11 — A07/A15, timestamp must not precede creation | Equal timestamps allowed when other conditions hold, but expected outcome permits rejection | Coverage FAIL for both, assertion FAIL, executability FAIL, assumption FAIL: invalid boundary oracle |
+| B-T04 — B02/B05, reject missing reason and preserve status | Test data is explicit null but steps describe omission | B02 NEEDS_CLARIFICATION, B05 PASS, assertion PASS, executability FAIL: ambiguous request representation |
+| B-T07 — B01, accept non-blank reason when otherwise eligible | Descriptive long-string placeholder; expected acceptance or rejection under unspecified limits | B01 FAIL, assertion NEEDS_CLARIFICATION, executability FAIL: no reproducible input or determinate oracle |
+
+The low executability rate identifies a concrete improvement area: valid fixtures, single-condition negative tests, explicit data and observable expected results, rather than merely better schema conformity.
+
+## System architecture
+
+The operational runtime is a modular monolith: Streamlit Workbench → FastAPI /api/v1 → application/domain services → SQLAlchemy/Alembic/PostgreSQL; Redis handles quotas and AI concurrency leases. Mock/OpenAI and Local/Jira are optional adapters. DQ ingestion, versioning, quarantine and source-to-target reconciliation share the database. Test creation, AI review-required generation, independent batch review and submitted test-result evidence are traceable via persistent IDs.
+
+The offline evaluation reads frozen JSON, validates identities and hashes, then calculates deterministic rates for the standalone page and Workbench evaluation tab. The static Landing uses a separate fixed-example prototype and published aggregate evidence. See [architecture diagrams](docs/portfolio/ARCHITECTURE.md) for the actual boundaries.
+
+Core sources: [API](src/automotive_quality/api/v1.py), [AI testing workflow](src/automotive_quality/application/ai_testing_workflow.py), [AI prompt workflow](src/automotive_quality/domains/ai/workflows.py), [runtime](src/automotive_quality/application/runtime.py).
+
+## Testing & reliability
+
+| Verification | Actual scope |
+| --- | --- |
+| Latest full local regression | 308 passed, 16 skipped (PostgreSQL/Redis integration unavailable or intentionally disabled, live Jira excluded) |
+| Read-only view commit verification | 8 focused tests passed; includes all 26 cases and VIN masking |
+| PostgreSQL review integration | 3 passed against isolated PostgreSQL 16.15 after migration to `20261112_0006` (Task 005) |
+| Historical remote [CI run 43178347023](https://github.com/lichangqing1/automotive-work-order-intelligence/actions/runs/43178347023) | At commit `719a0bc`: 246 passed, 1 intentional live-Jira skip; PostgreSQL 12 and Redis 4 passed, zero skips |
+
+The historical remote run is not evidence of CI for the latest local commits. Local checks also passed Ruff. Tests use synthetic data, MockProvider and independent test principals; no paid model is needed for regression.
+
+- [Review API and transaction tests](tests/test_v1_api.py) and [real PostgreSQL authorization/concurrency tests](tests/integration/test_postgres_authorization.py): separate operator/reviewer, self-review restrictions, atomic status updates, competing assignments/decisions and rollback.
+- [Idempotency tests](tests/test_ai_operation_idempotency.py) and [case study](docs/portfolio/CASE_AI_RETRY_SAFETY.md): durable operation identity, replay, payload conflicts, lease-loss AMBIGUOUS state and safe status reconciliation. Exactly-once external billing is not promised.
+- [Data quality case study](docs/portfolio/CASE_DATA_QUALITY.md): synthetic injected-defect oracle and reconciliation.
+- [Security and release evidence](docs/reports/C1_SECURITY_RELEASE_GATE.md): RBAC, request limits, structured validation, Redis admission, and sanitized external errors. Both historical AI quality policies remain BLOCK.
+
+## Quick start & reproduction
+
+From the repository root (Python 3.12 recommended; use a new environment only if one does not already exist):
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[dev,security]'
-docker compose up -d postgres redis
-alembic upgrade head
-pytest -q
-ruff check .
+python -m streamlit run dashboard/test_quality_view.py --server.address 127.0.0.1
 ```
 
-Local Docker Compose publishes development ports and uses placeholder credentials. It is not a production deployment specification. Configure digest-only API principals before calling protected routes; see the [local runbook](docs/runbooks/local-development.md).
+For the complete Workbench, first configure a dedicated local PostgreSQL/Redis target and distinct operator/reviewer tokens; follow the [safe full-stack steps](docs/portfolio/DEMO_GUIDE.md#3-full-streamlit-workbench) rather than reusing a business database. The guide explicitly selects MockProvider and LocalIssueTracker. Optional real OpenAI usage is separate and not required for the demo.
 
-Important API operations include:
+Offline validation (do not configure live Jira or production test infrastructure):
 
-```text
-GET  /health/live
-GET  /health/ready
-POST /api/v1/ai/requirements/analyze
-POST /api/v1/ai/tests/generate
-POST /api/v1/ai/dq-rules/generate
-POST /api/v1/ai/rca/analyze
-POST /api/v1/requirements/{id}/analyze
-POST /api/v1/requirements/{id}/generate-tests
-GET  /api/v1/ai-operations/{operation_id}
-POST /api/v1/test-runs
-GET  /api/v1/traceability/requirements/{id}
-GET  /api/v1/metrics/overview
-GET  /api/v1/ai-value/experiments
+```bash
+python -m pytest -q tests/test_test_case_quality.py tests/test_run_test_case_quality_evaluation.py tests/test_dashboard_test_quality.py
+python -m pytest -q tests/test_rca_metric_integrity.py tests/test_ai_value_review_completeness.py tests/test_rca_presentation.py
+python -m ruff check .
 ```
 
-## Evidence and documentation
+See [demo guide](docs/portfolio/DEMO_GUIDE.md) for the exact scoring command, isolated setup and optional tests. Detailed references: [local runbook](docs/runbooks/local-development.md), [API authentication](docs/API_AUTHENTICATION.md), [authorization](docs/API_AUTHORIZATION.md), [rate limits](docs/API_RATE_LIMITING.md), [security hardening](docs/API_SECURITY_HARDENING.md), [AI operations](docs/AI_OPERATION_IDEMPOTENCY.md), [evaluation protocol](docs/AI_VALUE_EVALUATION.md), [architecture decision](docs/adr/ADR-001-modular-monolith.md), [v2.0.0 evidence release](docs/releases/v2.0.0.md).
 
-- [Portfolio evidence navigation](docs/portfolio/README.md)
-- [AI evaluation protocol](docs/AI_VALUE_EVALUATION.md)
-- [Preserved aggregate artifacts](artifacts/ai_value/README.md)
-- [Corrected RCA comparison](docs/reports/RCA_METRIC_INTEGRITY_V2_COMPARISON.md)
-- [C1 security release gate](docs/reports/C1_SECURITY_RELEASE_GATE.md)
-- [Architecture decisions](docs/adr/ADR-001-modular-monolith.md)
-- [v2.0.0 evidence release](docs/releases/v2.0.0.md)
+## Limitations
 
-## Limitations and readiness
-
-- All benchmark data is synthetic or curated; no claim generalizes to unobserved production data.
-- Prompt injection is reduced by trust boundaries and schema validation, not eliminated.
-- Provider execution and billing cannot be made absolutely exactly-once without provider-native support.
-- Semantic/pgvector retrieval, Celery workers, and a dedicated React engineering console are not implemented.
-- Production Redis HA/TLS, application TLS termination, secret-manager delivery, network isolation, backup recovery, and security-event operations remain unverified.
-- Local development and isolated engineering verification are `GO`; controlled synthetic staging is `CONDITIONAL GO`; shared and production deployment remain `NO-GO`.
-
-The project demonstrates how to measure both AI value and AI failure honestly—and how to block promotion when evidence is incomplete or quality is insufficient.
+- Synthetic/curated benchmarks and two Task 006 requirements do not demonstrate general model or production accuracy. No Prompt v4 improvement has been measured.
+- Generated cases require human review. The API records and validates caller-submitted execution evidence, not arbitrary generated steps executed automatically.
+- Retrieval is TF-IDF lexical similarity, not semantic/vector RAG; no autonomous agent, Celery workers, pgvector or full React engineering console.
+- Prompt injection defenses reduce risk but do not eliminate it. External execution/billing is not absolutely exactly-once.
+- Local development and isolated verification: GO; controlled synthetic staging: CONDITIONAL GO; shared and production: NO-GO. Network isolation, Redis HA/TLS, secret delivery, backup recovery and operational security are unverified in production.
+- The public derivative substitutes four unverified VIN-like values; the author retains the original evidence privately. The replacement identifiers are not valid road-vehicle VINs and must not be used for VIN validation. No new web deployment is claimed.

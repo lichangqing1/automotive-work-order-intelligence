@@ -10,9 +10,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from automotive_quality.domains.ai.schemas import RCAEvidenceItem, RCAEvidenceRequest
-from automotive_quality.domains.ai.workflows import AIWorkflowService
+from automotive_quality.domains.ai.workflows import AIWorkflowService, RequirementContext
 from automotive_quality.infrastructure.database import models
-from automotive_quality.integrations.issue_tracker import IssueTracker
+from automotive_quality.integrations.issue_tracker import IssueTracker, LocalIssueTracker
 from automotive_quality.integrations.outbound_security import safe_external_error
 from automotive_quality.shared.security_logging import log_security_event
 
@@ -23,6 +23,52 @@ class WorkflowConflict(ValueError):
 
 class ExternalSyncUnavailable(RuntimeError):
     pass
+
+
+def create_local_requirement(
+    session: Session,
+    *,
+    summary: str,
+    description: str,
+    acceptance_criteria: str | None,
+    actor_principal_id: str,
+) -> models.RequirementVersion:
+    reference = f"LOCAL:{uuid4().hex.upper()}"
+    content = json.dumps([summary, description, acceptance_criteria], ensure_ascii=False)
+    record = models.RequirementVersion(
+        requirement_version_id=f"REQV-{uuid4().hex[:12].upper()}",
+        requirement_id=f"REQ-{reference}",
+        version=1,
+        external_system=LocalIssueTracker.name,
+        external_reference=reference,
+        summary=summary,
+        description=description,
+        acceptance_criteria=acceptance_criteria,
+        content_hash=hashlib.sha256(content.encode("utf-8")).hexdigest(),
+        created_by_principal_id=actor_principal_id,
+    )
+    session.add(record)
+    return record
+
+
+def _requirement_context(requirement: models.RequirementVersion) -> RequirementContext:
+    return RequirementContext(requirement.summary, requirement.description, requirement.acceptance_criteria)
+
+
+def apply_review_decision(session: Session, review: models.ReviewRequest, status: str) -> None:
+    if review.status != "REVIEW_REQUIRED" or status not in {"APPROVED", "REJECTED"}:
+        raise WorkflowConflict("Invalid review state transition")
+    now = datetime.now(timezone.utc)
+    for version_id in review.artifact_ids:
+        version = session.get(models.TestCaseVersion, version_id)
+        parent = session.get(models.TestCase, version.test_case_id) if version else None
+        if version is None or parent is None:
+            raise WorkflowConflict("Review artifact relationships are invalid")
+        version.status = status
+        version.approved_at = now if status == "APPROVED" else None
+        parent.review_status = status
+    review.status = status
+    review.completed_at = now
 
 
 class AITestingWorkflow:
@@ -71,7 +117,15 @@ class AITestingWorkflow:
         before_side_effects: Callable[[], None] | None = None,
     ) -> dict:
         requirement = self._requirement(requirement_version_id)
-        result = self.ai.analyze_requirement(f"{requirement.summary}\n{requirement.description}")
+        return self._analyze(requirement, _requirement_context(requirement), before_side_effects)
+
+    def _analyze(
+        self,
+        requirement: models.RequirementVersion,
+        context: RequirementContext,
+        before_side_effects: Callable[[], None] | None,
+    ) -> dict:
+        result = self.ai.analyze_requirement(context)
         try:
             if before_side_effects:
                 before_side_effects()
@@ -85,7 +139,7 @@ class AITestingWorkflow:
             self.session.rollback()
             self.ai.mark_business_failure("requirement_analysis_persistence", exc)
             raise
-        return {"requirement_version_id": requirement_version_id, "ai_run_id": self.ai.last_run_id, "analysis": requirement.analysis}
+        return {"requirement_version_id": requirement.requirement_version_id, "ai_run_id": self.ai.last_run_id, "analysis": requirement.analysis}
 
     def generate_tests(
         self,
@@ -96,11 +150,12 @@ class AITestingWorkflow:
         before_side_effects: Callable[[], None] | None = None,
     ) -> dict:
         requirement = self._requirement(requirement_version_id)
+        context = _requirement_context(requirement)
         if requirement.analysis is None:
-            self.analyze(requirement_version_id, before_side_effects)
+            self._analyze(requirement, context, before_side_effects)
         from automotive_quality.domains.ai.schemas import RequirementAnalysis
 
-        suite = self.ai.generate_tests(requirement.description, RequirementAnalysis.model_validate(requirement.analysis))
+        suite = self.ai.generate_tests(context, RequirementAnalysis.model_validate(requirement.analysis))
         ai_run_id = self.ai.last_run_id
         seen: set[str] = set()
         case_ids: list[str] = []
@@ -187,6 +242,8 @@ class AITestingWorkflow:
         review = self.session.get(models.ReviewRequest, review_id)
         if review is None:
             raise KeyError(review_id)
+        if review.status != "REVIEW_REQUIRED":
+            raise WorkflowConflict("Review is no longer pending")
         link = self.session.scalar(select(models.ExternalIssueLink).where(models.ExternalIssueLink.artifact_type == "REVIEW", models.ExternalIssueLink.artifact_id == review_id))
         if link is None or not link.issue_key:
             raise WorkflowConflict("Review has no external issue")
@@ -201,17 +258,7 @@ class AITestingWorkflow:
             raise ExternalSyncUnavailable("External review synchronization is unavailable") from exc
         mapped = "APPROVED" if external_status.casefold() in self.approved_statuses else "REJECTED" if external_status.casefold() in self.rejected_statuses else "REVIEW_REQUIRED"
         if mapped != "REVIEW_REQUIRED":
-            now = datetime.now(timezone.utc)
-            for version_id in review.artifact_ids:
-                version = self.session.get(models.TestCaseVersion, version_id)
-                if version:
-                    version.status = mapped
-                    version.approved_at = now if mapped == "APPROVED" else None
-                    parent = self.session.get(models.TestCase, version.test_case_id)
-                    if parent:
-                        parent.review_status = mapped
-            review.completed_at = now
-        review.status = mapped
+            apply_review_decision(self.session, review, mapped)
         self.session.flush()
         return review
 

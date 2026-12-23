@@ -43,6 +43,7 @@ EXPECTED_PERMISSIONS = {
     ("POST", "/api/v1/ai/tests/generate"): Permission.OPERATE_AI,
     ("POST", "/api/v1/ai/dq-rules/generate"): Permission.OPERATE_AI,
     ("POST", "/api/v1/ai/rca/analyze"): Permission.OPERATE_AI,
+    ("POST", "/api/v1/requirements"): Permission.OPERATE_REQUIREMENTS,
     ("POST", "/api/v1/requirements/import/jira"): Permission.OPERATE_REQUIREMENTS,
     ("POST", "/api/v1/requirements/{requirement_version_id}/analyze"): Permission.OPERATE_REQUIREMENTS,
     ("POST", "/api/v1/requirements/{requirement_version_id}/generate-tests"): Permission.OPERATE_REQUIREMENTS,
@@ -53,6 +54,7 @@ EXPECTED_PERMISSIONS = {
     ("POST", "/api/v1/reviews/{review_id}/decision"): Permission.REVIEW,
     ("POST", "/api/v1/test-runs"): Permission.SUBMIT_TEST_RESULTS,
     ("GET", "/api/v1/traceability/requirements/{requirement_version_id}"): Permission.READ,
+    ("GET", "/api/v1/requirements/{requirement_version_id}/test-case-versions/{test_case_version_id}"): Permission.READ,
     ("GET", "/api/v1/ai-value/experiments"): Permission.READ,
     ("GET", "/api/v1/ai-operations/{operation_id}"): Permission.READ,
     ("POST", "/api/v1/external-sync/{link_id}/retry"): Permission.RETRY_EXTERNAL_SYNC,
@@ -306,11 +308,16 @@ def test_unknown_role_is_authenticated_but_has_no_permissions(
         with TestClient(app, headers={"Authorization": f"Bearer {token}"}) as client:
             forbidden = client.get("/api/v1/metrics/overview")
             unauthenticated = client.get("/api/v1/metrics/overview", headers={"Authorization": ""})
+            detail = "/api/v1/requirements/REQV-TST/test-case-versions/TCV-TST"
+            detail_forbidden = client.get(detail)
+            detail_unauthenticated = client.get(detail, headers={"Authorization": ""})
     finally:
         get_settings.cache_clear()
         get_bearer_authenticator.cache_clear()
     assert forbidden.status_code == 403
     assert unauthenticated.status_code == 401
+    assert detail_forbidden.status_code == 403
+    assert detail_unauthenticated.status_code == 401
 
 
 def test_invalid_external_sync_relationship_is_rejected_without_tracker_call(

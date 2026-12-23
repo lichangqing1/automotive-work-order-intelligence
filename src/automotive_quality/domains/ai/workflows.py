@@ -4,8 +4,10 @@ import hashlib
 import json
 import time
 from collections.abc import Callable
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from typing import Any, TypeVar
+from unicodedata import normalize
 from uuid import uuid4
 
 from pydantic import BaseModel, ValidationError
@@ -23,6 +25,22 @@ from .schemas import (
 )
 
 T = TypeVar("T", bound=BaseModel)
+
+
+@dataclass(frozen=True)
+class RequirementContext:
+    summary: str
+    description: str
+    acceptance_criteria: str | None
+
+    def prompt_data(self) -> dict[str, str | None]:
+        criteria = self.acceptance_criteria
+        if criteria is not None:
+            normalized_criteria = " ".join(normalize("NFKC", criteria).split())
+            normalized_description = " ".join(normalize("NFKC", self.description).split())
+            if not normalized_criteria or normalized_criteria == normalized_description:
+                criteria = None
+        return {**asdict(self), "acceptance_criteria": criteria}
 
 
 class RCAProviderError(RuntimeError):
@@ -108,14 +126,23 @@ class AIWorkflowService:
             )
         return result
 
-    def analyze_requirement(self, requirement: str) -> RequirementAnalysis:
+    def analyze_requirement(self, requirement: str | RequirementContext) -> RequirementAnalysis:
+        if isinstance(requirement, RequirementContext):
+            return self._run(
+                "requirement_analysis", "v2",
+                _untrusted_task_data("requirement_context", requirement.prompt_data()), RequirementAnalysis,
+            )
         return self._run("requirement_analysis", "v1", _untrusted_task_data("requirement", requirement), RequirementAnalysis)
 
-    def generate_tests(self, requirement: str, analysis: RequirementAnalysis, prompt_version: str = "v1") -> GeneratedTestSuite:
-        prompt = _untrusted_task_data(
-            "test_generation_input",
-            {"requirement": requirement, "analysis": analysis.model_dump(mode="json")},
-        )
+    def generate_tests(
+        self, requirement: str | RequirementContext, analysis: RequirementAnalysis, prompt_version: str = "v1",
+    ) -> GeneratedTestSuite:
+        if isinstance(requirement, RequirementContext):
+            payload = {"requirement_context": requirement.prompt_data(), "analysis": analysis.model_dump(mode="json")}
+            prompt_version = "v3"
+        else:
+            payload = {"requirement": requirement, "analysis": analysis.model_dump(mode="json")}
+        prompt = _untrusted_task_data("test_generation_input", payload)
         return self._run("test_generation", prompt_version, prompt, GeneratedTestSuite)
 
     def generate_rule(self, requirement: str) -> RuleDraft:
